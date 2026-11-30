@@ -586,9 +586,12 @@ export function createEcgRhythms({
     for (let i = 0; i <= samples; i++) {
       const x = width * i / samples;
 
-    const signalTime =
+   // Для мономорфної ШТ показуємо 4 повних цикли
+// на всій видимій ширині ЕКГ.
+const signalTime =
   currentRhythm === "vt_monomorphic"
-    ? (elapsedSeconds * currentSpeed / 500) - x / 500
+    ? elapsedSeconds -
+      (x / width) * 4 * (60 / rhythm.rate)
     : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
