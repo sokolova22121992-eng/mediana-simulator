@@ -125,35 +125,56 @@ function sinusWave(phase) {
 ========================================= */
 
 
+
 function monomorphicVT(phase) {
+  // Один широкий комплекс мономорфної ШТ.
+  // Без дрібних початкових зубців.
+
   const points = [
     [0.00,  0.00],
-    [0.12,  0.00],
-    [0.22,  0.45],
-    [0.34,  0.95],
-    [0.45,  1.00],
-    [0.55,  0.78],
-    [0.65,  0.20],
-    [0.73, -0.65],
-    [0.82, -0.20],
-    [0.91,  0.00],
+    [0.12, -0.68],
+    [0.25,  0.05],
+    [0.40,  0.78],
+    [0.52,  0.92],
+    [0.62,  0.72],
+    [0.76, -0.62],
+    [0.88, -0.12],
     [1.00,  0.00]
   ];
 
-  for (let i = 0; i < points.length - 1; i++) {
-    const [x1, y1] = points[i];
-    const [x2, y2] = points[i + 1];
+  const p = normalizePhase(phase);
 
-    if (phase >= x1 && phase <= x2) {
-      const t = (phase - x1) / (x2 - x1);
-      const smooth = t * t * (3 - 2 * t);
+  let i = 0;
 
-      return y1 + (y2 - y1) * smooth;
-    }
+  while (
+    i < points.length - 2 &&
+    p > points[i + 1][0]
+  ) {
+    i++;
   }
 
-  return 0;
+  const [x1, y1] = points[i];
+  const [x2, y2] = points[i + 1];
+
+  const y0 = points[Math.max(0, i - 1)][1];
+  const y3 = points[Math.min(points.length - 1, i + 2)][1];
+
+  const t = (p - x1) / (x2 - x1);
+
+  const m1 = (y2 - y0) / 2;
+  const m2 = (y3 - y1) / 2;
+
+  const t2 = t * t;
+  const t3 = t2 * t;
+
+  return (
+    (2 * t3 - 3 * t2 + 1) * y1 +
+    (t3 - 2 * t2 + t) * m1 +
+    (-2 * t3 + 3 * t2) * y2 +
+    (t3 - t2) * m2
+  );
 }
+
 /* =========================================
    5. ПОЛІМОРФНА ШТ
 
