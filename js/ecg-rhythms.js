@@ -126,38 +126,39 @@ function sinusWave(phase) {
 function monomorphicVT(phase) {
   const p = normalizePhase(phase);
 
-  // Рівні одного повторюваного комплексу
-  const trough = -0.65;
-  const peak = 1.0;
+  const bottom = -0.65;
+  const top = 1.0;
 
-  // 1. Швидкий підйом до широкої вершини
-  if (p < 0.34) {
-    const t = p / 0.34;
-    const curve = Math.sin(t * Math.PI / 2);
-
-    return trough + (peak - trough) * curve;
+  // Плавний перехід між двома значеннями
+  function smooth(t) {
+    return t * t * (3 - 2 * t);
   }
 
-  // 2. Широка округла вершина
-  if (p < 0.48) {
-    const t = (p - 0.34) / 0.14;
-
-    return peak - 0.08 * t * t;
+  // 1. Широка нижня частина
+  if (p < 0.22) {
+    return bottom;
   }
 
-  // 3. Виразний спад до глибокої нижньої точки
-  if (p < 0.68) {
-    const t = (p - 0.48) / 0.20;
-    const curve = Math.sin(t * Math.PI / 2);
-
-    return (peak - 0.08) -
-      ((peak - 0.08) - trough) * curve;
+  // 2. Різкий підйом до широкої вершини
+  if (p < 0.36) {
+    const t = (p - 0.22) / 0.14;
+    return bottom + (top - bottom) * smooth(t);
   }
 
-  // 4. Коротке відновлення до наступного циклу
-  const t = (p - 0.68) / 0.32;
+  // 3. Широка верхівка
+  if (p < 0.57) {
+    return top;
+  }
 
-  return trough + 0.08 * t;
+  // 4. Спуск до нижньої частини
+  if (p < 0.72) {
+    const t = (p - 0.57) / 0.15;
+    return top + (bottom - top) * smooth(t);
+  }
+
+  // 5. Широка нижня частина,
+  // яка безперервно переходить у наступний комплекс
+  return bottom;
 }
 
 
