@@ -322,8 +322,8 @@ if (type === "asystole") {
     case "sinus":
       return sinusWave(phase);
 
-    case "vt_monomorphic":
-      return monomorphicVT(phase);
+  case "vt_monomorphic":
+  return monomorphicVT(phase, beatNumber);
 
     case "vt_polymorphic":
       return polymorphicVT(phase, beatNumber);
