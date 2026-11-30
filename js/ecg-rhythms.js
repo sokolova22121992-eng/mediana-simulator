@@ -126,35 +126,48 @@ function sinusWave(phase) {
 function monomorphicVT(phase) {
   const p = normalizePhase(phase);
 
-  const bottom = -0.65;
-  const top = 1.0;
+  const bottom = -0.58;
+  const top = 0.78;
 
-  // 1. Широка нижня частина
-  if (p < 0.32) {
-    return bottom;
+  // Кубічна крива Безьє
+  function bezier(t, p0, p1, p2, p3) {
+    const mt = 1 - t;
+
+    return (
+      mt * mt * mt * p0 +
+      3 * mt * mt * t * p1 +
+      3 * mt * t * t * p2 +
+      t * t * t * p3
+    );
   }
 
-  // 2. Крутий підйом
-  if (p < 0.42) {
-    const t = (p - 0.32) / 0.10;
-    return bottom + (top - bottom) *
-      (1 - Math.pow(1 - t, 3));
+  // 1. Підйом від нижньої точки до широкої вершини
+  if (p < 0.30) {
+    const t = p / 0.30;
+
+    return bezier(
+      t,
+      bottom,
+      bottom,
+      top,
+      top
+    );
   }
 
-  // 3. Широка округлена верхівка
-  if (p < 0.56) {
-    return top;
+  // 2. Спад від вершини до нижньої точки
+  if (p < 0.72) {
+    const t = (p - 0.30) / 0.42;
+
+    return bezier(
+      t,
+      top,
+      top,
+      bottom,
+      bottom
+    );
   }
 
-  // 4. Крутий спад
-  if (p < 0.70) {
-    const t = (p - 0.56) / 0.14;
-    return bottom + (top - bottom) *
-      Math.pow(1 - t, 3);
-  }
-
-  // 5. Широка нижня частина,
-  // з'єднана з початком наступного комплексу
+  // 3. Коротке широке з'єднання внизу
   return bottom;
 }
 /* =========================================
