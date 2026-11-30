@@ -591,7 +591,7 @@ export function createEcgRhythms({
 const signalTime =
   currentRhythm === "vt_monomorphic"
     ? elapsedSeconds -
-      (x / width) * 4 * (60 / rhythm.rate)
+      (x / width) * 15 * (60 / rhythm.rate)
     : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
