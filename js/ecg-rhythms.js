@@ -129,39 +129,34 @@ function monomorphicVT(phase) {
   const bottom = -0.65;
   const top = 1.0;
 
-  // Плавний перехід між двома значеннями
-  function smooth(t) {
-    return t * t * (3 - 2 * t);
-  }
-
   // 1. Широка нижня частина
-  if (p < 0.22) {
+  if (p < 0.32) {
     return bottom;
   }
 
-  // 2. Різкий підйом до широкої вершини
-  if (p < 0.36) {
-    const t = (p - 0.22) / 0.14;
-    return bottom + (top - bottom) * smooth(t);
+  // 2. Крутий підйом
+  if (p < 0.42) {
+    const t = (p - 0.32) / 0.10;
+    return bottom + (top - bottom) *
+      (1 - Math.pow(1 - t, 3));
   }
 
-  // 3. Широка верхівка
-  if (p < 0.57) {
+  // 3. Широка округлена верхівка
+  if (p < 0.56) {
     return top;
   }
 
-  // 4. Спуск до нижньої частини
-  if (p < 0.72) {
-    const t = (p - 0.57) / 0.15;
-    return top + (bottom - top) * smooth(t);
+  // 4. Крутий спад
+  if (p < 0.70) {
+    const t = (p - 0.56) / 0.14;
+    return bottom + (top - bottom) *
+      Math.pow(1 - t, 3);
   }
 
   // 5. Широка нижня частина,
-  // яка безперервно переходить у наступний комплекс
+  // з'єднана з початком наступного комплексу
   return bottom;
 }
-
-
 /* =========================================
    5. ПОЛІМОРФНА ШТ
 
