@@ -128,69 +128,47 @@ function monomorphicVT(phase, beatNumber = 0) {
 
   const bottom = -0.58;
 
-  // Повторювана група: високий, нижчий, нижчий
-  const beatIndex = ((beatNumber % 3) + 3) % 3;
+  // Профілі трьох послідовних комплексів,
+  // зняті з форми затвердженого еталона.
+  const profiles = [
+    [
+      0, 0.17, 0.42, 0.65, 0.82,
+      0.91, 0.95, 0.97, 0.97, 0.95,
+      0.91, 0.85, 0.78, 0.70, 0.61,
+      0.52, 0.42, 0.31, 0.20, 0.05, 0
+    ],
+    [
+      0, 0.14, 0.38, 0.59, 0.74,
+      0.84, 0.90, 0.96, 0.98, 0.98,
+      0.95, 0.91, 0.85, 0.77, 0.67,
+      0.58, 0.48, 0.38, 0.29, 0.18, 0
+    ],
+    [
+      0, 0.13, 0.34, 0.53, 0.68,
+      0.82, 0.91, 0.96, 0.98, 0.98,
+      0.94, 0.89, 0.81, 0.72, 0.62,
+      0.52, 0.41, 0.31, 0.21, 0.09, 0
+    ]
+  ];
 
-  const peaks = [0.78, 0.48, 0.52];
-  const peak = peaks[beatIndex];
+  // Чергування: нижчий, нижчий, високий.
+  const index = ((-beatNumber % 3) + 3) % 3;
 
-  function bezier(t, p0, p1, p2, p3) {
-    const mt = 1 - t;
+  const profile = profiles[index];
 
-    return (
-      mt * mt * mt * p0 +
-      3 * mt * mt * t * p1 +
-      3 * mt * t * t * p2 +
-      t * t * t * p3
-    );
-  }
+  const peak = index === 2 ? 0.78 : 0.63;
 
-  // Нижня точка з'єднання
-  if (p < 0.07) {
-    return bottom;
-  }
+  // Інтерполяція між контрольними точками.
+  const position = p * (profile.length - 1);
+  const left = Math.floor(position);
+  const right = Math.min(left + 1, profile.length - 1);
+  const fraction = position - left;
 
-  // Швидкий висхідний схил
-  if (p < 0.25) {
-    const t = (p - 0.07) / 0.18;
+  const value =
+    profile[left] * (1 - fraction) +
+    profile[right] * fraction;
 
-    return bezier(
-      t,
-      bottom,
-      bottom + 0.02,
-      peak,
-      peak
-    );
-  }
-
-  // Округлена верхівка
-  if (p < 0.34) {
-    const t = (p - 0.25) / 0.09;
-
-    return bezier(
-      t,
-      peak,
-      peak + 0.01,
-      peak - 0.06,
-      peak - 0.10
-    );
-  }
-
-  // Довгий асиметричний спад
-  if (p < 0.94) {
-    const t = (p - 0.34) / 0.60;
-
-    return bezier(
-      t,
-      peak - 0.10,
-      peak - 0.20,
-      bottom + 0.02,
-      bottom
-    );
-  }
-
-  // Нижнє з'єднання з наступним комплексом
-  return bottom;
+  return bottom + (peak - bottom) * value;
 }
 /* =========================================
    5. ПОЛІМОРФНА ШТ
