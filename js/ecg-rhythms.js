@@ -585,10 +585,10 @@ export function createEcgRhythms({
     const rhythm = RHYTHMS[currentRhythm];
     const centerY = height / 2;
 
-    const amplitude =
-      height * 0.36 *
-      layout.amplitude *
-      layout.scale;
+   const amplitude =
+  height * 0.48 *
+  layout.amplitude *
+  layout.scale;
 
     context.beginPath();
 
