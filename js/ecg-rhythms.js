@@ -604,8 +604,8 @@ export function createEcgRhythms({
 // на всій видимій ширині ЕКГ.
 const signalTime =
   currentRhythm === "vt_monomorphic"
-    ? elapsedSeconds -
-      (x / width) * 16 * (60 / rhythm.rate)
+    ? elapsedSeconds * 0.5 -
+      (x / width) * 15 * (60 / rhythm.rate)
     : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
