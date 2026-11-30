@@ -125,18 +125,19 @@ function sinusWave(phase) {
 ========================================= */
 
 
+
 function monomorphicVT(phase) {
   const points = [
     [0.00,  0.10],
-    [0.08, -0.15],
-    [0.20,  0.55],
-    [0.32,  1.00],
-    [0.42,  0.85],
-    [0.53,  0.25],
-    [0.62, -0.55],
-    [0.70, -0.25],
-    [0.80,  0.05],
-    [0.92,  0.12],
+    [0.06, -0.48],
+    [0.15,  0.05],
+    [0.27,  0.65],
+    [0.38,  0.92],
+    [0.46,  0.88],
+    [0.56,  0.38],
+    [0.65, -0.58],
+    [0.73, -0.35],
+    [0.84,  0.02],
     [1.00,  0.10]
   ];
 
@@ -145,10 +146,8 @@ function monomorphicVT(phase) {
     const [x2, y2] = points[i + 1];
 
     if (phase >= x1 && phase <= x2) {
-      const progress = (phase - x1) / (x2 - x1);
-
-      // Плавний перехід між опорними точками
-      const smooth = progress * progress * (3 - 2 * progress);
+      const t = (phase - x1) / (x2 - x1);
+      const smooth = t * t * (3 - 2 * t);
 
       return y1 + (y2 - y1) * smooth;
     }
@@ -156,6 +155,7 @@ function monomorphicVT(phase) {
 
   return 0.10;
 }
+
 /* =========================================
    5. ПОЛІМОРФНА ШТ
 
