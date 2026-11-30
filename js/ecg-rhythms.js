@@ -123,11 +123,16 @@ function sinusWave(phase) {
    Однакова форма кожного циклу.
    Без виражених зубців P.
 ========================================= */
-function monomorphicVT(phase) {
+function monomorphicVT(phase, beatNumber = 0) {
   const p = normalizePhase(-phase);
 
   const bottom = -0.58;
-  const peak = 0.78;
+
+  // Повторювана група: високий, нижчий, нижчий
+  const beatIndex = ((beatNumber % 3) + 3) % 3;
+
+  const peaks = [0.78, 0.48, 0.52];
+  const peak = peaks[beatIndex];
 
   function bezier(t, p0, p1, p2, p3) {
     const mt = 1 - t;
@@ -140,51 +145,51 @@ function monomorphicVT(phase) {
     );
   }
 
-  // 1. Широка нижня перемичка
-  if (p < 0.12) {
+  // Нижня точка з'єднання
+  if (p < 0.07) {
     return bottom;
   }
 
-  // 2. Швидкий підйом до вершини
-  if (p < 0.30) {
-    const t = (p - 0.12) / 0.18;
+  // Швидкий висхідний схил
+  if (p < 0.25) {
+    const t = (p - 0.07) / 0.18;
 
     return bezier(
       t,
       bottom,
-      bottom + 0.03,
-      peak + 0.04,
+      bottom + 0.02,
+      peak,
       peak
     );
   }
 
-  // 3. Округлена вершина
-  if (p < 0.38) {
-    const t = (p - 0.30) / 0.08;
+  // Округлена верхівка
+  if (p < 0.34) {
+    const t = (p - 0.25) / 0.09;
 
     return bezier(
       t,
       peak,
-      peak + 0.02,
-      peak - 0.10,
-      peak - 0.16
+      peak + 0.01,
+      peak - 0.06,
+      peak - 0.10
     );
   }
 
-  // 4. Довгий асиметричний спад
-  if (p < 0.88) {
-    const t = (p - 0.38) / 0.50;
+  // Довгий асиметричний спад
+  if (p < 0.94) {
+    const t = (p - 0.34) / 0.60;
 
     return bezier(
       t,
-      peak - 0.16,
-      peak - 0.30,
+      peak - 0.10,
+      peak - 0.20,
       bottom + 0.02,
       bottom
     );
   }
 
-  // 5. Нижня частина перед наступним комплексом
+  // Нижнє з'єднання з наступним комплексом
   return bottom;
 }
 /* =========================================
