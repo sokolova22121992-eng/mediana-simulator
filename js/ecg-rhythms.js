@@ -124,18 +124,23 @@ function sinusWave(phase) {
    Без виражених зубців P.
 ========================================= */
 
+
 function monomorphicVT(phase) {
-  const mainHump =
-    1.05 * gaussian(phase, 0.34, 0.115);
+  // Широкий шлуночковий комплекс QRS
+  const q = -0.22 * gaussian(phase, 0.245, 0.025);
 
-  const descendingPart =
-    -0.28 * gaussian(phase, 0.57, 0.075);
+  // Високий, широкий зубець R
+  const r = 1.15 * gaussian(phase, 0.355, 0.075);
 
-  const secondaryHump =
-    0.12 * gaussian(phase, 0.78, 0.065);
+  // Глибокий зубець S
+  const s = -0.48 * gaussian(phase, 0.485, 0.055);
 
-  return mainHump + descendingPart + secondaryHump;
+  // Сегмент ST та хвиля T
+  const t = 0.22 * gaussian(phase, 0.76, 0.09);
+
+  return q + r + s + t;
 }
+
 
 
 /* =========================================
