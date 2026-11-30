@@ -126,19 +126,35 @@ function sinusWave(phase) {
 
 
 function monomorphicVT(phase) {
-  // Широкий комплекс QRS
-  const q = -0.20 * gaussian(phase, 0.12, 0.035);
+  // Опорні точки одного широкого комплексу QRS
+  const points = [
+    [0.00,  0.00],
+    [0.15,  0.00],
+    [0.21, -0.20],
+    [0.29,  0.95],
+    [0.35,  1.10],
+    [0.43,  0.65],
+    [0.51, -0.55],
+    [0.59, -0.20],
+    [0.68,  0.05],
+    [0.82,  0.18],
+    [0.92,  0.00],
+    [1.00,  0.00]
+  ];
 
-  // Високий широкий R
-  const r = 1.15 * gaussian(phase, 0.32, 0.12);
+  // Знаходимо ділянку між двома опорними точками
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[i + 1];
 
-  // Глибокий S
-  const s = -0.50 * gaussian(phase, 0.55, 0.09);
+    if (phase >= x1 && phase <= x2) {
+      const progress = (phase - x1) / (x2 - x1);
 
-  // Широка хвиля T
-  const t = 0.20 * gaussian(phase, 0.82, 0.10);
+      return y1 + (y2 - y1) * progress;
+    }
+  }
 
-  return q + r + s + t;
+  return 0;
 }
 /* =========================================
    5. ПОЛІМОРФНА ШТ
