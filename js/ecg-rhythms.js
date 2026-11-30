@@ -124,12 +124,13 @@ function sinusWave(phase) {
    Без виражених зубців P.
 ========================================= */
 function monomorphicVT(phase) {
-  const p = normalizePhase(phase);
+  // Компенсуємо напрямок часу в draw():
+  // сигнал малюється справа наліво за фазою.
+  const p = normalizePhase(-phase);
 
   const bottom = -0.58;
-  const top = 0.78;
+  const peak = 0.78;
 
-  // Кубічна крива Безьє
   function bezier(t, p0, p1, p2, p3) {
     const mt = 1 - t;
 
@@ -141,33 +142,51 @@ function monomorphicVT(phase) {
     );
   }
 
-  // 1. Підйом від нижньої точки до широкої вершини
-  if (p < 0.30) {
-    const t = p / 0.30;
+  // Нижня точка з коротким широким з'єднанням
+  if (p < 0.07) {
+    return bottom;
+  }
+
+  // Швидкий висхідний схил
+  if (p < 0.29) {
+    const t = (p - 0.07) / 0.22;
 
     return bezier(
       t,
       bottom,
-      bottom,
-      top,
-      top
+      bottom + 0.02,
+      peak - 0.08,
+      peak
     );
   }
 
-  // 2. Спад від вершини до нижньої точки
-  if (p < 0.72) {
-    const t = (p - 0.30) / 0.42;
+  // Округлена широка верхівка
+  if (p < 0.38) {
+    const t = (p - 0.29) / 0.09;
 
     return bezier(
       t,
-      top,
-      top,
-      bottom,
+      peak,
+      peak + 0.01,
+      peak,
+      peak - 0.02
+    );
+  }
+
+  // Довший похилий спад до нижньої точки
+  if (p < 0.94) {
+    const t = (p - 0.38) / 0.56;
+
+    return bezier(
+      t,
+      peak - 0.02,
+      peak - 0.10,
+      bottom + 0.02,
       bottom
     );
   }
 
-  // 3. Коротке широке з'єднання внизу
+  // Нижня перемичка перед наступним комплексом
   return bottom;
 }
 /* =========================================
