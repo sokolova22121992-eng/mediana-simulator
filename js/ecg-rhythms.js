@@ -126,23 +126,20 @@ function sinusWave(phase) {
 
 
 function monomorphicVT(phase) {
-  // Широкий шлуночковий комплекс QRS
-  const q = -0.22 * gaussian(phase, 0.245, 0.025);
+  // Широкий комплекс QRS
+  const q = -0.20 * gaussian(phase, 0.12, 0.035);
 
-  // Високий, широкий зубець R
-  const r = 1.15 * gaussian(phase, 0.355, 0.075);
+  // Високий широкий R
+  const r = 1.15 * gaussian(phase, 0.32, 0.12);
 
-  // Глибокий зубець S
-  const s = -0.48 * gaussian(phase, 0.485, 0.055);
+  // Глибокий S
+  const s = -0.50 * gaussian(phase, 0.55, 0.09);
 
-  // Сегмент ST та хвиля T
-  const t = 0.22 * gaussian(phase, 0.76, 0.09);
+  // Широка хвиля T
+  const t = 0.20 * gaussian(phase, 0.82, 0.10);
 
   return q + r + s + t;
 }
-
-
-
 /* =========================================
    5. ПОЛІМОРФНА ШТ
 
