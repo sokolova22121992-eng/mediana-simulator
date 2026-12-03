@@ -116,6 +116,31 @@ function sinusWave(phase) {
   const fraction = position - Math.floor(position);
 
   const current = profile[index];
+const next = profile[nextIndex];
+
+let value;
+
+if (index >= 22 && index <= 28) {
+  const p0 = profile[Math.max(0, index - 1)];
+  const p1 = current;
+  const p2 = next;
+  const p3 = profile[(index + 2) % profile.length];
+
+  const t = fraction;
+  const t2 = t * t;
+  const t3 = t2 * t;
+
+  value = 0.5 * (
+    2 * p1 +
+    (-p0 + p2) * t +
+    (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+    (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+  );
+} else {
+  value = current + (next - current) * fraction;
+}
+
+return value;
   const next = profile[nextIndex];
 
   return current + (next - current) * fraction;
