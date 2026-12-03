@@ -108,7 +108,8 @@ function sinusWave(phase) {
     0.040, 0.040, 0.033, 0.024, 0.024, 0.008, 0.008, 0.000
   ];
 
-  const position = normalizePhase(phase) * profile.length;
+const position = nor
+  alizePhase(1 - phase) * profile.length;
 
   const index = Math.floor(position);
   const nextIndex = (index + 1) % profile.length;
