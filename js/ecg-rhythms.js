@@ -631,7 +631,10 @@ const signalTime =
   currentRhythm === "vt_monomorphic"
     ? elapsedSeconds * 0.150 -
       (x / width) * 15 * (60 / rhythm.rate)
-    : elapsedSeconds - x / currentSpeed;
+    : currentRhythm === "torsades"
+      ? elapsedSeconds -
+        (x / width) * 15 * (60 / rhythm.rate)
+      : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
         rhythm.type,
