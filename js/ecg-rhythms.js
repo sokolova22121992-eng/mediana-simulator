@@ -295,7 +295,9 @@ if (type === "asystole") {
   if (type === "vf_fine") {
     return irregularVF(time) * 0.20;
   }
-
+if (type === "torsades") {
+  return torsadesWave(normalizePhase(time));
+}
 
   const period = 60 / rate;
 
@@ -319,9 +321,6 @@ if (type === "asystole") {
 
     case "vt_polymorphic":
       return polymorphicVT(phase, beatNumber);
-
-  case "torsades":
-  return torsadesWave(phase, beatNumber);
 
     default:
       return 0;
@@ -616,14 +615,14 @@ export function createEcgRhythms({
 
    // Для мономорфної ШТ показуємо 4 повних цикли
 // на всій видимій ширині ЕКГ.
-const signalTime =
-  currentRhythm === "vt_monomorphic"
-    ? elapsedSeconds * 0.150 -
-      (x / width) * 15 * (60 / rhythm.rate)
-    : currentRhythm === "torsades"
-      ? elapsedSeconds -
-        (x / width) * 15 * (60 / rhythm.rate)
-      : elapsedSeconds - x / currentSpeed;
+      const signalTime =
+        currentRhythm === "vt_monomorphic"
+          ? elapsedSeconds * 0.150 -
+            (x / width) * 15 * (60 / rhythm.rate)
+          : currentRhythm === "torsades"
+            ? x / width +
+              elapsedSeconds * (rhythm.rate / 60 / 19)
+            : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
         rhythm.type,
@@ -642,8 +641,6 @@ const signalTime =
 
     context.stroke();
   }
-
-
   /* =========================================
      14. АНІМАЦІЯ
   ========================================= */
