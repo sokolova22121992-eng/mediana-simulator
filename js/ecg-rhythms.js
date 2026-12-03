@@ -111,14 +111,14 @@ function sinusWave(phase) {
   const p = normalizePhase(phase);
   const position = p * profile.length;
 
-  const index = Math.floor(position);
+  const index = Math.floor(position) % profile.length;
   const nextIndex = (index + 1) % profile.length;
-  const fraction = position - index;
+  const fraction = position - Math.floor(position);
 
-  return (
-    profile[index] * (1 - fraction) +
-    profile[nextIndex] * fraction
-  );
+  const current = profile[index];
+  const next = profile[nextIndex];
+
+  return current + (next - current) * fraction;
 }
 /* =========================================
    4. МОНОМОРФНА ШТ
