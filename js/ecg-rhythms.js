@@ -619,9 +619,8 @@ export function createEcgRhythms({
         currentRhythm === "vt_monomorphic"
           ? elapsedSeconds * 0.150 -
             (x / width) * 15 * (60 / rhythm.rate)
-          : currentRhythm === "torsades"
-            ? x / width +
-              elapsedSeconds * (rhythm.rate / 60 / 19)
+      : currentRhythm === "torsades"
+  ? x / width - elapsedSeconds * 0.05
             : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
