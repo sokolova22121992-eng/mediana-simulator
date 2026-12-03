@@ -615,13 +615,19 @@ export function createEcgRhythms({
 
    // Для мономорфної ШТ показуємо 4 повних цикли
 // на всій видимій ширині ЕКГ.
-      const signalTime =
+         const signalTime =
         currentRhythm === "vt_monomorphic"
           ? elapsedSeconds * 0.150 -
             (x / width) * 15 * (60 / rhythm.rate)
-      : currentRhythm === "torsades"
-  ? x / width - elapsedSeconds * 0.05
-            : elapsedSeconds - x / currentSpeed;
+
+          : currentRhythm === "torsades"
+            ? x / width - elapsedSeconds * 0.05
+
+            : currentRhythm === "sinus"
+              ? elapsedSeconds -
+                (x / width) * 4.5 * (60 / rhythm.rate)
+
+              : elapsedSeconds - x / currentSpeed;
 
       const value = getSignal(
         rhythm.type,
@@ -639,7 +645,6 @@ export function createEcgRhythms({
     }
 
     context.stroke();
-  }
   /* =========================================
      14. АНІМАЦІЯ
   ========================================= */
