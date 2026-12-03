@@ -275,10 +275,9 @@ function getSignal(type, time, rate) {
 
 if (type === "asystole") {
   return (
-    0.045 * Math.sin(time * 5.7) +
-    0.028 * Math.sin(time * 10.9 + 1.3) +
-    0.015 * Math.sin(time * 17.6 + 2.1) +
-    0.008 * Math.sin(time * 24.3 + 0.7)
+    0.14 * Math.sin(time * 0.78) +
+    0.045 * Math.sin(time * 1.25 + 1.1) +
+    0.02 * Math.sin(time * 0.42 + 2.0)
   );
 }
 
