@@ -331,8 +331,8 @@ if (type === "asystole") {
     case "vt_polymorphic":
       return polymorphicVT(phase, beatNumber);
 
-    case "torsades":
-      return torsadesWave(phase, time);
+  case "torsades":
+  return torsadesWave(phase, beatNumber);
 
     default:
       return 0;
