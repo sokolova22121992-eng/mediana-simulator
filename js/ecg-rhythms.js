@@ -206,24 +206,49 @@ function polymorphicVT(phase, beatNumber) {
    зменшення та зміна напрямку комплексів.
 ========================================= */
 
-function torsadesWave(phase, time) {
-  const rotation = time * 0.85;
+function torsadesWave(phase, beatNumber) {
+  const profiles = [
+    [
+      0, 0.10, 0.30, 0.62, 0.91,
+      1.00, 0.88, 0.62, 0.30, 0.02,
+      -0.25, -0.48, -0.62, -0.50,
+      -0.28, -0.10, 0
+    ],
+    [
+      0, 0.08, 0.24, 0.48, 0.76,
+      0.96, 1.00, 0.82, 0.52, 0.18,
+      -0.16, -0.43, -0.68, -0.58,
+      -0.34, -0.12, 0
+    ],
+    [
+      0, 0.14, 0.38, 0.70, 0.94,
+      0.98, 0.78, 0.50, 0.20, -0.08,
+      -0.34, -0.58, -0.70, -0.52,
+      -0.26, -0.08, 0
+    ]
+  ];
 
-  const envelope =
-    0.12 + 0.88 *
-    Math.abs(Math.sin(rotation));
+  const index = ((beatNumber % 3) + 3) % 3;
+  const profile = profiles[index];
 
-  const angle =
-    phase * Math.PI * 2 + rotation;
+  // Плавне обертання полярності та амплітуди
+  const rotation =
+    (beatNumber + phase) * Math.PI / 6;
 
-  const waveform =
-    Math.sin(angle) +
-    0.28 * Math.sin(angle * 2 + 0.5);
+  const amplitude = Math.sin(rotation);
 
-  return envelope * waveform * 0.85;
+  // Інтерполяція форми комплексу
+  const position = phase * (profile.length - 1);
+  const left = Math.floor(position);
+  const right = Math.min(left + 1, profile.length - 1);
+  const fraction = position - left;
+
+  const value =
+    profile[left] * (1 - fraction) +
+    profile[right] * fraction;
+
+  return amplitude * value * 0.95;
 }
-
-
 /* =========================================
    7. ХАОТИЧНІ КОЛИВАННЯ ФШ
 
