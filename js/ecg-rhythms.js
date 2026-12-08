@@ -101,11 +101,17 @@ function sinusWave(phase) {
     0.09, 0.10, 0.12, 0.04, -0.01, -0.08, -0.12, -0.14,
     0.01, 0.39, 0.78, 0.94, 0.18, -0.17, -0.57, -0.52,
     -0.44, -0.33, -0.28, -0.21, -0.17, -0.14, -0.08, -0.03,
-    0.01, 0.08, 0.11, 0.06, -0.07, -0.12, -0.17, -0.18,
-    -0.13, -0.08, -0.06, -0.03, -0.03, 0.00, -0.01, 0.00,
-    0.01, 0.02, 0.01, 0.01, 0.00, 0.03, 0.02, 0.01,
-    0.02, 0.02, 0.01, 0.00, 0.01, 0.00, -0.01, -0.03,
-    -0.02, -0.01, -0.01, 0.00, -0.01, -0.02, -0.03, -0.03
+
+    // T — округлий позитивний зубець
+    0.00, 0.035, 0.075, 0.115, 0.135, 0.140,
+    0.125, 0.095, 0.060, 0.030, 0.005,
+
+    // Ізолінія після T
+    -0.01, -0.03, -0.03, 0.00, -0.01, 0.00,
+    0.01, 0.02, 0.01, 0.01, 0.00, 0.03,
+    0.02, 0.01, 0.02, 0.02, 0.01, 0.00,
+    0.01, 0.00, -0.01, -0.03, -0.02, -0.01,
+    -0.01, 0.00, -0.01, -0.02, -0.03, -0.03
   ];
 
   const p = normalizePhase(phase);
@@ -116,34 +122,32 @@ function sinusWave(phase) {
   const fraction = position - Math.floor(position);
 
   const current = profile[index];
-const next = profile[nextIndex];
-
-let value;
-
-if (index >= 22 && index <= 28) {
-  const p0 = profile[Math.max(0, index - 1)];
-  const p1 = current;
-  const p2 = next;
-  const p3 = profile[(index + 2) % profile.length];
-
-  const t = fraction;
-  const t2 = t * t;
-  const t3 = t2 * t;
-
-  value = 0.5 * (
-    2 * p1 +
-    (-p0 + p2) * t +
-    (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
-    (-p0 + 3 * p1 - 3 * p2 + p3) * t3
-  );
-} else {
-  value = current + (next - current) * fraction;
-}
-
-return value;
   const next = profile[nextIndex];
 
-  return current + (next - current) * fraction;
+  let value;
+
+  // Плавна інтерполяція тільки в зоні T
+  if (index >= 22 && index <= 34) {
+    const p0 = profile[Math.max(0, index - 1)];
+    const p1 = current;
+    const p2 = next;
+    const p3 = profile[(index + 2) % profile.length];
+
+    const t = fraction;
+    const t2 = t * t;
+    const t3 = t2 * t;
+
+    value = 0.5 * (
+      2 * p1 +
+      (-p0 + p2) * t +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+    );
+  } else {
+    value = current + (next - current) * fraction;
+  }
+
+  return value;
 }
 /* =========================================
    4. МОНОМОРФНА ШТ
