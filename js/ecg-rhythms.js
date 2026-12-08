@@ -657,9 +657,9 @@ export function createEcgRhythms({
           : currentRhythm === "torsades"
             ? x / width - elapsedSeconds * 0.05
 
-          : currentRhythm === "sinus"
-  ? elapsedSeconds +
-    (x / width) * 4.5 * (60 / rhythm.rate)
+      : currentRhythm === "sinus"
+  ? (x / width) * 4.5 * (60 / rhythm.rate) -
+    elapsedSeconds
 
               : elapsedSeconds - x / currentSpeed;
 
