@@ -212,24 +212,57 @@ function monomorphicVT(phase, beatNumber = 0) {
 ========================================= */
 
 function polymorphicVT(phase, beatNumber) {
-  const variation = Math.sin(beatNumber * 1.73);
-  const secondary = Math.cos(beatNumber * 0.91);
+  const profiles = [
+    [
+      0.00, 0.08, 0.25, 0.55, 0.88, 0.82,
+      0.52, 0.16, -0.18, -0.55, -0.72, -0.48,
+      -0.16, 0.08, 0.18, 0.12, 0.04, 0.00
+    ],
+    [
+      0.00, -0.06, -0.24, -0.52, -0.78, -0.70,
+      -0.38, 0.06, 0.40, 0.60, 0.42, 0.14,
+      -0.12, -0.22, -0.10, 0.02, 0.04, 0.00
+    ],
+    [
+      0.00, 0.04, 0.16, 0.38, 0.62, 0.48,
+      0.20, -0.12, -0.44, -0.76, -0.84, -0.54,
+      -0.18, 0.14, 0.24, 0.12, 0.02, 0.00
+    ],
+    [
+      0.00, -0.04, -0.16, -0.36, -0.62, -0.82,
+      -0.68, -0.30, 0.12, 0.48, 0.72, 0.52,
+      0.20, -0.08, -0.18, -0.10, 0.02, 0.00
+    ],
+    [
+      0.00, 0.10, 0.34, 0.68, 0.92, 0.76,
+      0.38, -0.02, -0.38, -0.66, -0.58, -0.28,
+      0.02, 0.20, 0.16, 0.06, -0.02, 0.00
+    ]
+  ];
+
+  const index = ((beatNumber % profiles.length) + profiles.length)
+    % profiles.length;
+
+  const profile = profiles[index];
 
   const amplitude =
-    0.65 + 0.30 * (variation + 1) / 2;
+    0.72 + 0.28 *
+    (0.5 + 0.5 * Math.sin(beatNumber * 1.37));
 
-  const width =
-    0.085 + 0.025 * (secondary + 1) / 2;
+  const position =
+    normalizePhase(phase) * (profile.length - 1);
 
-  const polarity =
-    Math.sin(beatNumber * 0.57) > -0.75 ? 1 : -1;
+  const left = Math.floor(position);
+  const right = Math.min(left + 1, profile.length - 1);
 
-  return amplitude * polarity * (
-    0.95 * gaussian(phase, 0.34, width) -
-    0.30 * gaussian(phase, 0.56, width * 0.8)
-  );
+  const fraction = position - left;
+
+  const value =
+    profile[left] * (1 - fraction) +
+    profile[right] * fraction;
+
+  return value * amplitude;
 }
-
 
 /* =========================================
    6. TORSADES DE POINTES
