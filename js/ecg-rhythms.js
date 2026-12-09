@@ -365,10 +365,7 @@ if (type === "torsades") {
   const period = 60 / rate;
 
   // Невелика зміна циклу для поліморфної ШТ
-  const cyclePosition =
-    type === "vt_polymorphic"
-      ? time / period + 0.035 * Math.sin(time * 1.8)
-      : time / period;
+const cyclePosition = time / period;
 
   const beatNumber = Math.floor(cyclePosition);
   const phase = normalizePhase(cyclePosition);
