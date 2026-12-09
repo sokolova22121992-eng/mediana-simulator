@@ -41,12 +41,6 @@ const RHYTHMS = {
     rate: 180
   },
 
-  vt_polymorphic: {
-    name: "ШТ поліморфна",
-    type: "vt_polymorphic",
-    rate: 180
-  },
-
   torsades: {
     name: "Веретеноподібна ШТ (torsades de pointes)",
     type: "torsades",
@@ -203,63 +197,6 @@ function monomorphicVT(phase, beatNumber = 0) {
 
   return bottom + (peak - bottom) * value;
 }
-/* =========================================
-   5. ПОЛІМОРФНА ШТ
-
-   Швидкий ритм.
-   Морфологія, амплітуда та ширина
-   комплексів змінюються від циклу до циклу.
-========================================= */
-
-
-function polymorphicVT(phase, beatNumber) {
-  // Оцифрований профіль ЕКГ з оригінального
-  // фото MEDIANA D500.
-  const profile = [
-    0.251, -0.147, -0.879, -0.890, -0.640, -0.646, -0.825, -0.931, -0.996, -0.612, -0.488, -0.038,
-    0.287, 0.462, 0.456, 0.441, 0.427, 0.412, 0.397, 0.382, 0.374, 0.244, 0.045, -0.066,
-    -0.156, -0.305, -0.453, -0.456, -0.299, -0.083, -0.000, 0.240, 0.504, 0.571, 0.684, 0.700,
-    0.613, 0.391, 0.191, -0.038, -0.302, -0.495, -0.701, -1.000, -1.000, -1.000, -1.000, -0.635,
-    -0.231, 0.073, 0.248, 0.415, 0.510, 0.560, 0.541, 0.521, 0.463, 0.389, 0.294, 0.152,
-    -0.013, -0.226, -0.457, -0.721, -0.836, -0.796, -0.487, -0.315, -0.052, 0.165, 0.245, 0.332,
-    0.394, 0.402, 0.422, 0.371, 0.277, 0.165, -0.067, -0.177, -0.288, -0.441, -0.539, -0.581,
-    -0.512, -0.316, -0.100, 0.072, 0.234, 0.436, 0.513, 0.351, 0.158, -0.043, -0.112, 0.056,
-    0.212, 0.454, 0.705, 0.802, 0.875, 0.890, 0.812, 0.653, 0.507, 0.295, 0.072, -0.141,
-    -0.282, -0.474, -0.734, -0.919, -0.911, -0.668, -0.329, -0.198, 0.001, 0.120, 0.145, 0.163,
-    0.138, 0.107, 0.031, -0.011, -0.102, -0.171, -0.236, -0.394, -0.519, -0.715, -0.905, -0.986,
-    -0.832, -0.493, -0.252, 0.057, 0.209, 0.321, 0.408, 0.466, 0.484, 0.449, 0.367, 0.273,
-    0.116, -0.103, -0.300, -0.356, -0.508, -0.634, -0.737, -0.711, -0.526, -0.310, -0.114, 0.060,
-    0.312, 0.573, 0.726, 0.855, 0.892, 0.798, 0.665, 0.518, 0.350, 0.144, 0.012, -0.100,
-    -0.404, -0.533, -0.549, -0.392, -0.207, -0.056, 0.045, 0.048, 0.000, -0.061, -0.092, -0.135
-  ];
-
-  const totalCycles = 13.5;
-
-  const absoluteCycle = beatNumber + phase;
-
-  const position =
-    normalizePhase(absoluteCycle / totalCycles) *
-    profile.length;
-
-  const index = Math.floor(position);
-  const fraction = position - index;
-
-  const p0 = profile[(index - 1 + profile.length) % profile.length];
-  const p1 = profile[index % profile.length];
-  const p2 = profile[(index + 1) % profile.length];
-  const p3 = profile[(index + 2) % profile.length];
-
-  const t = fraction;
-  const t2 = t * t;
-  const t3 = t2 * t;
-
-  return 0.5 * (
-    2 * p1 +
-    (-p0 + p2) * t +
-    (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
-    (-p0 + 3 * p1 - 3 * p2 + p3) * t3
-  );
-}
 
 /* =========================================
    6. TORSADES DE POINTES
@@ -316,11 +253,11 @@ function irregularVF(time) {
     Math.sin(time * 0.83 + 1.2);
 
   return (
-    0.42 * Math.sin(time * 13.7 + modulation1 * 1.4) +
-    0.30 * Math.sin(time * 19.3 + modulation2 * 1.7) +
-    0.22 * Math.sin(time * 27.1 + Math.sin(time * 2.3)) +
-    0.13 * Math.sin(time * 34.7 + modulation1) +
-    0.09 * Math.sin(time * 42.3 + modulation2 * 2)
+    0.42 * Math.sin(time * 8.9 + modulation1 * 1.4) +
+    0.30 * Math.sin(time * 12.5 + modulation2 * 1.7) +
+    0.22 * Math.sin(time * 17.6 + Math.sin(time * 2.3)) +
+    0.13 * Math.sin(time * 22.6 + modulation1) +
+    0.09 * Math.sin(time * 27.5 + modulation2 * 2)
   );
 }
 
@@ -379,9 +316,6 @@ const cyclePosition = time / period;
 
   case "vt_monomorphic":
   return monomorphicVT(phase, beatNumber);
-
-    case "vt_polymorphic":
-      return polymorphicVT(phase, beatNumber);
 
     default:
       return 0;
@@ -687,10 +621,6 @@ export function createEcgRhythms({
       : currentRhythm === "sinus"
         ? (x / width) * 4.5 * (60 / rhythm.rate) -
           elapsedSeconds
-
-        : currentRhythm === "vt_polymorphic"
-          ? (x / width) * 13.5 * (60 / rhythm.rate) -
-            elapsedSeconds
 
           : (currentRhythm === "vf_fine" ||
              currentRhythm === "vf_coarse")
