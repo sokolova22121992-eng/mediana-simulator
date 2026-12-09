@@ -694,12 +694,15 @@ export function createEcgRhythms({
         ? (x / width) * 4.5 * (60 / rhythm.rate) -
           elapsedSeconds
 
-        : (currentRhythm === "vf_fine" ||
-           currentRhythm === "vf_coarse")
-          ? elapsedSeconds * 0.7 - x / currentSpeed
+        : currentRhythm === "vt_polymorphic"
+          ? (x / width) * 13.5 * (60 / rhythm.rate) -
+            elapsedSeconds
 
-          : elapsedSeconds - x / currentSpeed;
+          : (currentRhythm === "vf_fine" ||
+             currentRhythm === "vf_coarse")
+            ? elapsedSeconds * 0.7 - x / currentSpeed
 
+            : elapsedSeconds - x / currentSpeed;
       const value = getSignal(
         rhythm.type,
         signalTime,
