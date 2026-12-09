@@ -351,18 +351,50 @@ button, select { font: inherit; }
 <!-- =====================================
      ЕКРАН ВИКЛИКУ
 ===================================== -->
-
 <section class="call-screen" id="callScreen" hidden>
 
-  <h1>ВИКЛИК 1</h1>
+  <header class="call-header">
+    <div class="call-brand">MEDIANA D500</div>
+    <div class="call-mode">НАВЧАЛЬНИЙ РЕЖИМ</div>
+  </header>
 
-  <p>Навчальний клінічний сценарій</p>
+  <div class="call-content">
+    <div class="call-label">НАВЧАЛЬНИЙ СЦЕНАРІЙ</div>
+    <h1>ВИКЛИК 1</h1>
 
-  <button
-    id="beginSimulationBtn"
-    class="intro-button">
-    СТАРТ
-  </button>
+    <div class="call-info">
+      <div class="call-info-title">ІНФОРМАЦІЯ ПРО ПАЦІЄНТА</div>
+      <p>Чоловік, 56 років.</p>
+      <p><strong>Привід до виклику:</strong> біль у грудній клітці з іррадіацією в нижню щелепу.</p>
+    </div>
+
+    <div class="call-info primary-assessment">
+      <div class="call-info-title">ПЕРВИННЕ ВРАЖЕННЯ</div>
+
+      <div class="assessment-item">
+        <span class="assessment-number">В</span>
+        <span>Підйомів грудної клітки немає.</span>
+      </div>
+
+      <div class="assessment-item">
+        <span class="assessment-number">В</span>
+        <span>Видимі шкірні покриви ціанотичні.</span>
+      </div>
+
+      <div class="assessment-item">
+        <span class="assessment-number">В</span>
+        <span>На появу бригади не реагує.</span>
+      </div>
+    </div>
+
+    <button id="beginSimulationBtn" class="intro-button">
+      ▶ СТАРТ
+    </button>
+  </div>
+
+  <footer class="call-footer">
+    MEDIANA D500 · TRAINING SIMULATOR
+  </footer>
 
 </section>
 <main class="simulator">
