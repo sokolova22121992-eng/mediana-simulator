@@ -1672,21 +1672,47 @@ startShiftBtn.addEventListener("click", () => {
 
   const { callNumber: number, scenario } = getNextScenario();
 
+  // Номер виклику
   document.getElementById("callNumber").textContent =
     `ВИКЛИК ${number}`;
 
+  // Пацієнт
   document.getElementById("callPatient").textContent =
     scenario.patient;
 
+  // Привід до виклику
   document.getElementById("callReason").textContent =
     scenario.reason;
+
+  // Первинне враження
+  const observationsContainer =
+    document.getElementById("callObservations");
+
+  observationsContainer.replaceChildren();
+
+  scenario.observations.forEach(line => {
+
+    const item = document.createElement("div");
+    item.className = "assessment-item";
+
+    const badge = document.createElement("span");
+    badge.className = "assessment-number";
+    badge.textContent = "В";
+
+    const description = document.createElement("span");
+    description.textContent = line.replace(/^В /, "");
+
+    item.appendChild(badge);
+    item.appendChild(description);
+
+    observationsContainer.appendChild(item);
+
+  });
 
   welcomeScreen.hidden = true;
   callScreen.hidden = false;
 
 });
-
-
 // СТАРТ СИМУЛЯЦІЇ
 
 beginSimulationBtn.addEventListener("click", () => {
