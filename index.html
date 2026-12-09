@@ -593,35 +593,24 @@ button, select { font: inherit; }
 
   <div class="call-content">
     <div class="call-label">НАВЧАЛЬНИЙ СЦЕНАРІЙ</div>
-    <h1>ВИКЛИК 1</h1>
+   <h1 id="callNumber">ВИКЛИК 1</h1>
     <div class="crew-line">
   СКЛАД БРИГАДИ: 2 ПАРАМЕДИКИ · 1 ЕМТ
 </div>
 
-    <div class="call-info">
-      <div class="call-info-title">ІНФОРМАЦІЯ ПРО ПАЦІЄНТА</div>
-      <p>Чоловік, 56 років.</p>
-      <p><strong>Привід до виклику:</strong> біль у грудній клітці з іррадіацією в нижню щелепу.</p>
-    </div>
+   <div class="call-info">
+  <div class="call-info-title">ІНФОРМАЦІЯ ПРО ПАЦІЄНТА</div>
+  <p id="callPatient"></p>
+  <p>
+    <strong>Привід до виклику:</strong>
+    <span id="callReason"></span>
+  </p>
+</div>
 
-    <div class="call-info primary-assessment">
-      <div class="call-info-title">ПЕРВИННЕ ВРАЖЕННЯ</div>
-
-      <div class="assessment-item">
-        <span class="assessment-number">В</span>
-        <span>Підйомів грудної клітки немає.</span>
-      </div>
-
-      <div class="assessment-item">
-        <span class="assessment-number">В</span>
-        <span>Видимі шкірні покриви ціанотичні.</span>
-      </div>
-
-      <div class="assessment-item">
-        <span class="assessment-number">В</span>
-        <span>На появу бригади не реагує.</span>
-      </div>
-    </div>
+<div class="call-info primary-assessment">
+  <div class="call-info-title">ПЕРВИННЕ ВРАЖЕННЯ</div>
+  <div id="callObservations"></div>
+</div>
 
     <button id="beginSimulationBtn" class="intro-button">
       ▶ СТАРТ
@@ -856,146 +845,7 @@ import { createChargeControl } from "./js/charge-control.js";
   import { createShockCompletedScreen } from "./js/shock-completed-screen.js";
   import { createEcgRhythms } from "./js/ecg-rhythms.js";
   import { getNextScenario } from "./js/scenario-manager.js";
-  // ======================================
-// БІБЛІОТЕКА КЛІНІЧНИХ СЦЕНАРІЇВ
-// ======================================
 
-const scenarios = [
-  {
-    id: 1,
-    patient: "Чоловік, 56 років",
-    reason: "біль у грудній клітці з іррадіацією в нижню щелепу.",
-    observations: [
-      "В — підйомів грудної клітки немає.",
-      "В — видимі шкірні покриви ціанотичні.",
-      "В — на появу бригади не реагує."
-    ]
-  },
-  {
-    id: 2,
-    patient: "Жінка, 68 років",
-    reason: "раптова втрата свідомості вдома.",
-    observations: [
-      "В — лежить на підлозі, самостійно не рухається.",
-      "В — на звертання не реагує.",
-      "В — нормального дихання немає."
-    ]
-  },
-  {
-    id: 3,
-    patient: "Чоловік, 45 років",
-    reason: "раптове погіршення самопочуття, виражена задишка.",
-    observations: [
-      "В — пацієнт на прихід не зреагував.",
-      "В — підйомів грудної клітки немає.",
-      "В — шкірні покриви бліді, з ціанотичним відтінком."
-    ]
-  },
-  {
-    id: 4,
-    patient: "Чоловік, 72 роки",
-    reason: "лежить на вулиці.",
-    observations: [
-      "В — не зреагував на появу бригади.",
-      "В — підйомів грудної клітки немає.",
-      "В — видимі шкірні покриви бліді."
-    ]
-  },
-  {
-    id: 5,
-    patient: "Жінка, 22 роки",
-    reason: "невідомий стан/невідома причина",
-    observations: [
-      "В — на звертання не реагує.",
-      "В — видимих підйомів грудної клітки немає.",
-      "В — шкірні покриви ціанотичні."
-    ]
-  },
-  {
-    id: 6,
-    patient: "Чоловік, 63 роки",
-    reason: "раптова втрата свідомості на робочому місці.",
-    observations: [
-      "В — пацієнт лежить на спині, на ваш прихід не зреагував.",
-      "В — шкірні покриви бліді.",
-      "В — пацієнт широко відкриває рот ніби хоче захопити повітря, підйому грудної клітки немає."
-    ]
-  },
-  {
-    id: 7,
-    patient: "Жінка, 74 роки",
-    reason: "родичі повідомляють, що пацієнтка раптово перестала відповідати.",
-    observations: [
-      "В — не зреагувала на ваш прихід.",
-      "В — немає підйомів грудної клітки.",
-      "В — шкірні покриви бліді."
-    ]
-  },
-  {
-    id: 8,
-    patient: "Чоловік, 38 років",
-    reason: "раптова втрата свідомості під час марафону з бігу.",
-    observations: [
-      "В — на прихід не зреагував.",
-      "В — підйомів грудної клітки немає",
-      "В —  шкірні покриви бліді"
-    ]
-  },
-  {
-    id: 9,
-    patient: "Чоловік, 81 рік",
-    reason: "пацієнт з відомим конкретним діагнозом. Підвищення АТ.",
-    observations: [
-      "В —  пацієнт лежить на ліжку на прихід не зреагував.",
-      "В — відутні підйоми грудної клітки.",
-      "В — шкірні покриви бліді."
-    ]
-  },
-  {
-    id: 10,
-    patient: "Жінка, 52 роки",
-    reason: "Підозра на ГПМК",
-    observations: [
-      "В — на прихід не зреагувала.",
-      "В — підйоми грудної клітки відсутні.",
-      "В — видимі шкірні покриви бліді."
-    ]
-  }
-];
-
-// ======================================
-// ВИПАДКОВИЙ ВИБІР БЕЗ ПОВТОРІВ
-// ======================================
-
-let callNumber = 0;
-let scenarioDeck = [];
-let scenarioPosition = 0;
-
-function shuffleScenarios() {
-  scenarioDeck = [...scenarios];
-
-  for (let i = scenarioDeck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [scenarioDeck[i], scenarioDeck[j]] =
-      [scenarioDeck[j], scenarioDeck[i]];
-  }
-
-  scenarioPosition = 0;
-}
-
-function getNextScenario() {
-  if (scenarioPosition >= scenarioDeck.length) {
-    shuffleScenarios();
-  }
-
-  callNumber++;
-
-  return {
-    callNumber,
-    scenario: scenarioDeck[scenarioPosition++]
-  };
-}
 
 const wrap = document.getElementById("deviceWrap");
 const zones = [...document.querySelectorAll(".zone")];
@@ -1820,8 +1670,18 @@ const beginSimulationBtn =
 
 startShiftBtn.addEventListener("click", () => {
 
-  welcomeScreen.hidden = true;
+  const { callNumber: number, scenario } = getNextScenario();
 
+  document.getElementById("callNumber").textContent =
+    `ВИКЛИК ${number}`;
+
+  document.getElementById("callPatient").textContent =
+    scenario.patient;
+
+  document.getElementById("callReason").textContent =
+    scenario.reason;
+
+  welcomeScreen.hidden = true;
   callScreen.hidden = false;
 
 });
