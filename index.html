@@ -321,6 +321,161 @@ button, select { font: inherit; }
 .welcome-screen[hidden] {
   display: none !important;
 }
+  /* ОФОРМЛЕННЯ ЕКРАНА ВИКЛИКУ */
+
+.call-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 35px 5%;
+  background:
+    radial-gradient(ellipse at 80% 15%, #173b5e 0%, transparent 45%),
+    linear-gradient(135deg, #071d38, #031329);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.call-header {
+  position: absolute;
+  top: 25px;
+  left: 5%;
+  right: 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.call-brand {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.call-mode {
+  padding: 9px 16px;
+  border: 1px solid #35b9ae;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.call-content {
+  width: min(700px, 95%);
+  text-align: center;
+  margin: 65px auto 45px;
+}
+
+.call-label {
+  color: #65caff;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.call-screen h1 {
+  font-size: clamp(42px, 6vw, 68px);
+  margin: 0 0 28px;
+}
+
+.call-info {
+  background: #102e50;
+  border: 1px solid #31577d;
+  border-radius: 14px;
+  padding: 20px 24px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.call-info-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #65caff;
+  margin-bottom: 12px;
+}
+
+.call-info p {
+  color: #e8edf2;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.primary-assessment {
+  border-left: 4px solid #35b8ff;
+}
+
+.assessment-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff20;
+  font-size: 16px;
+  text-align: left;
+}
+
+.assessment-item:last-child {
+  border-bottom: none;
+}
+
+.assessment-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #176b9c;
+  font-weight: bold;
+}
+
+.call-screen .intro-button {
+  width: min(320px, 90%);
+  padding: 18px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f21d27, #b9000a);
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.call-footer {
+  position: absolute;
+  bottom: 18px;
+  color: #7895b5;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .call-header {
+    top: 15px;
+  }
+
+  .call-brand {
+    font-size: 15px;
+  }
+
+  .call-mode {
+    font-size: 10px;
+    padding: 7px;
+  }
+
+  .call-content {
+    margin-top: 75px;
+  }
+
+  .call-info {
+    padding: 15px;
+  }
+}
 </style>
 </head>
 
