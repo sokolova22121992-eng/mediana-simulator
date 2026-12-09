@@ -333,11 +333,10 @@ button, select { font: inherit; }
 
   <div class="start-stage">
 
-    <img
-      src="./mediana-start.png"
-      alt="Симулятор дефібрилятора MEDIANA D500"
-    >
-
+   <img
+  src="./mediana-start-screen.png"
+  alt="Симулятор дефібрилятора MEDIANA D500"
+>
     <button
       id="startShiftBtn"
       class="start-hotspot"
@@ -1207,7 +1206,8 @@ Object.assign(energyPositionBtn.style, {
   fontSize: "14px"
 });
 
-document.body.appendChild(energyPositionBtn);
+document.querySelector(".simulator .workspace")
+  .appendChild(energyPositionBtn);
 
 energyPositionBtn.addEventListener("click", () => {
   energyPositionEditing = !energyPositionEditing;
@@ -1249,7 +1249,8 @@ Object.assign(energyValuePositionBtn.style, {
   fontSize: "14px"
 });
 
-document.body.appendChild(energyValuePositionBtn);
+document.querySelector(".simulator .workspace")
+  .appendChild(energyValuePositionBtn);
 
 energyValuePositionBtn.addEventListener("click", () => {
   energyValuePositionEditing = !energyValuePositionEditing;
@@ -1396,6 +1397,8 @@ const welcomeScreen =
 
 const callScreen =
   document.getElementById("callScreen");
+  const simulator =
+  document.querySelector(".simulator");
 
 const startShiftBtn =
   document.getElementById("startShiftBtn");
