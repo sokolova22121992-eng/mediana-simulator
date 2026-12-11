@@ -582,6 +582,248 @@ button, select { font: inherit; }
   overflow-x: hidden;
 }
 
+/* =========================================
+   MEDIANA D500 — ІНТЕРФЕЙС ТРЕНІНГУ
+========================================= */
+
+.simulator.training-mode .workspace {
+  padding: clamp(18px, 2.4vw, 36px);
+  background: #111820;
+  overflow-y: auto;
+  color: #e8edf2;
+}
+
+.simulator.training-mode .workspace > h1 {
+  display: none;
+}
+
+#trainingContainer {
+  width: 100%;
+}
+
+.training-panel {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(18px, 2.2vw, 30px);
+  background: linear-gradient(145deg, #1b2936, #15212c);
+  border: 1px solid #354b5d;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px #0005;
+  color: #edf4fa;
+}
+
+.training-header {
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #3b5061;
+}
+
+.training-title {
+  color: #f1f6fb;
+  font-size: clamp(21px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+
+.training-description {
+  margin-top: 12px;
+  color: #b9cbd9;
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.5;
+}
+
+.training-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.training-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.training-option,
+.training-button {
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 18px;
+  border: 1px solid #45647b;
+  border-radius: 11px;
+  background: #24394a;
+  color: #f2f7fb;
+  font: inherit;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease,
+              box-shadow .18s ease, transform .18s ease;
+}
+
+.training-option:hover,
+.training-button:hover {
+  background: #28516c;
+  border-color: #55b9f3;
+  box-shadow: 0 0 14px #168bd855;
+  transform: translateY(-1px);
+}
+
+.training-option:focus-visible,
+.training-button:focus-visible {
+  outline: 3px solid #65caff;
+  outline-offset: 3px;
+}
+
+.training-option:active,
+.training-button:active {
+  transform: scale(.99);
+}
+
+.training-feedback {
+  padding: 15px 18px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.training-feedback-warning {
+  color: #ffe0a3;
+  background: #49351c;
+  border: 1px solid #bd8737;
+}
+
+.training-feedback-success {
+  color: #c8f5df;
+  background: #173d32;
+  border: 1px solid #319b70;
+}
+
+/* ЧЕРВОНЕ СПОВІЩЕННЯ */
+
+.training-arrest-alert {
+  padding: 22px;
+  border: 1px solid #ff515b;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #45191f, #29151b);
+  box-shadow: 0 0 10px #ff303055, 0 0 26px #ff303033;
+  animation: arrestGlow 1.8s ease-in-out infinite alternate;
+}
+
+.training-arrest-alert strong {
+  display: block;
+  color: #ff626b;
+  font-size: clamp(19px, 1.7vw, 25px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-shadow: 0 0 12px #ff303088;
+}
+
+.training-arrest-alert p {
+  color: #f4d9dc;
+  line-height: 1.5;
+}
+
+@keyframes arrestGlow {
+  from {
+    box-shadow: 0 0 8px #ff303044;
+  }
+  to {
+    box-shadow: 0 0 20px #ff303099, 0 0 34px #ff303044;
+  }
+}
+
+.training-button-danger {
+  min-height: 62px;
+  background: #a92732;
+  border: 1px solid #ff626b;
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  box-shadow: 0 0 12px #e52e3c44;
+}
+
+.training-button-danger:hover {
+  background: #c52d3a;
+  border-color: #ff858b;
+  box-shadow: 0 0 20px #ff303077;
+}
+
+/* КОМАНДНІ ВІКНА */
+
+.training-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.training-team-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #3c6078;
+  border-radius: 13px;
+  background: #1c3040;
+}
+
+.training-team-card h3 {
+  margin: 0 0 16px;
+  color: #62c2ff;
+  font-size: clamp(20px, 1.6vw, 25px);
+  text-align: center;
+  letter-spacing: .06em;
+}
+
+.training-team-card .training-button {
+  margin-top: 10px;
+}
+
+.training-team-action-done {
+  border-color: #36b985;
+  background: #174536;
+  color: #c9f5df;
+}
+
+.training-team-status {
+  margin-top: 12px;
+  color: #a9c1d2;
+  font-size: 14px;
+}
+
+@media (max-width: 850px) {
+  .training-team-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .simulator.training-mode .workspace {
+    padding: 12px;
+  }
+
+  .training-panel {
+    padding: 16px;
+  }
+
+  .training-option,
+  .training-button {
+    min-height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .training-arrest-alert {
+    animation: none;
+  }
+
+  .training-option,
+  .training-button {
+    transition: none;
+  }
+}
+
 </style>
 </head>
 
