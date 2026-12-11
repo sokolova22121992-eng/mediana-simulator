@@ -279,7 +279,15 @@ export function createTraining({
     feedback.textContent = message;
     container.querySelector(".training-content")?.append(feedback);
   }
+  function showTeamStatus(elementId, message) {
+    const status = container.querySelector(`#${elementId}`);
 
+    if (!status) return;
+
+    status.textContent = message;
+    status.classList.add("training-team-status-done");
+  }
+  
   function renderFirstQuestion() {
     stage = "first-assessment";
 
@@ -310,30 +318,91 @@ export function createTraining({
     firstAssessmentCompleted = true;
     record("first-assessment", true);
 
-    render(shell(
-      "РЕЗУЛЬТАТ ОЦІНКИ",
-      "",
+       render(shell(
+      "УВАГА! КРИТИЧНИЙ СТАН",
+      "Первинну оцінку завершено.",
       `
-        <div class="training-result-danger">ДИХАННЯ ВІДСУТНЄ</div>
-        <div class="training-result-danger">ПУЛЬС ВІДСУТНІЙ</div>
-        <p>Підтверджено зупинку кровообігу.</p>
-        ${button("continue-airway", "Продовжити")}
+        <div class="training-arrest-alert">
+          <div class="training-arrest-alert-icon">!</div>
+
+          <div class="training-arrest-alert-title">
+            ДИХАННЯ ВІДСУТНЄ
+          </div>
+
+          <div class="training-arrest-alert-title">
+            ПУЛЬС ВІДСУТНІЙ
+          </div>
+
+          <p>
+            Виявлено ознаки раптової зупинки кровообігу.
+          </p>
+
+          ${button(
+            "confirm-arrest",
+            "ПІДТВЕРДИТИ РАПТОВУ ЗУПИНКУ КРОВООБІГУ",
+            "training-button-danger"
+          )}
+        </div>
       `
     ));
 
     stage = "assessment-result";
   }
 
-  function renderAirway() {
-    stage = "airway";
+    function renderAirway() {
+    stage = "team-actions";
 
     render(shell(
-      "ЗАБЕЗПЕЧЕННЯ ПРОХІДНОСТІ ДИХАЛЬНИХ ШЛЯХІВ",
-      "Оберіть встановлений надгортанний повітровід.",
+      "РОЗПОДІЛ ДІЙ У БРИГАДІ",
+      "Кожен член бригади виконує визначене завдання.",
       `
-        <div class="training-options">
-          ${button("airway-lma", "Ларингеальна маска")}
-          ${button("airway-igel", "i-gel")}
+        <div class="training-team-grid">
+
+          <div class="training-team-card">
+            <div class="training-team-role">ЕМТ</div>
+
+            <div class="training-team-task">
+              ЗАБЕЗПЕЧЕННЯ ДИХАЛЬНИХ ШЛЯХІВ
+            </div>
+
+            <div class="training-team-action">
+              ${button(
+                "emt-airway",
+                "Встановити орофарингеальний повітровід"
+              )}
+            </div>
+
+            <div class="training-team-action">
+              ${button(
+                "emt-ventilation",
+                "Розпочати вентиляцію повітряним мішком"
+              )}
+            </div>
+
+            <div class="training-team-status" id="emtStatus">
+              Завдання не виконані
+            </div>
+          </div>
+
+          <div class="training-team-card">
+            <div class="training-team-role">ПАРАМЕДИК</div>
+
+            <div class="training-team-task">
+              КОМПРЕСІЇ ГРУДНОЇ КЛІТКИ
+            </div>
+
+            <div class="training-team-action">
+              ${button(
+                "paramedic-compressions",
+                "Розпочати компресії грудної клітки"
+              )}
+            </div>
+
+            <div class="training-team-status" id="paramedicStatus">
+              Завдання не виконане
+            </div>
+          </div>
+
         </div>
       `
     ));
@@ -1091,8 +1160,28 @@ export function createTraining({
         handleFirstAnswer(Number(control.dataset.answer));
         break;
 
-      case "continue-airway":
+           case "continue-airway":
         renderAirway();
+        break;
+
+      case "confirm-arrest":
+        record("confirm-arrest", true);
+        renderAirway();
+        break;
+
+      case "emt-airway":
+        record("emt-airway", true);
+        showTeamStatus("emtStatus", "Орофарингеальний повітровід встановлено");
+        break;
+
+      case "emt-ventilation":
+        record("emt-ventilation", true);
+        showTeamStatus("emtStatus", "Вентиляцію повітряним мішком розпочато");
+        break;
+
+      case "paramedic-compressions":
+        record("paramedic-compressions", true);
+        showTeamStatus("paramedicStatus", "Компресії грудної клітки розпочато");
         break;
 
       case "airway-lma":
