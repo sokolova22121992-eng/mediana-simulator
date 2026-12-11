@@ -734,10 +734,16 @@ button, select { font: inherit; }
     </div>
   </section>
 
-  <section class="workspace">
+
+<section class="workspace">
     <h1>MEDIANA Simulator</h1>
 
+    <!-- ПОЧАТОК: КОНТЕЙНЕР КЛІНІЧНОГО ТРЕНІНГУ -->
+    <div id="trainingContainer"></div>
+    <!-- КІНЕЦЬ: КОНТЕЙНЕР КЛІНІЧНОГО ТРЕНІНГУ -->
+
     <div class="toolbar">
+
       <button id="editToggle" class="tool-button active">
         Редагування зон: УВІМК.
       </button>
@@ -845,7 +851,7 @@ import { createChargeControl } from "./js/charge-control.js";
   import { createShockCompletedScreen } from "./js/shock-completed-screen.js";
   import { createEcgRhythms } from "./js/ecg-rhythms.js";
   import { getNextScenario } from "./js/scenario-manager.js";
-
+import { createTraining } from "./js/training.js";
 
 const wrap = document.getElementById("deviceWrap");
 const zones = [...document.querySelectorAll(".zone")];
@@ -859,6 +865,11 @@ const testResult = document.getElementById("testResult");
 
 let runtimeStartedAt = null;
 let runtimeInterval = null;
+  // Активний клінічний сценарій поточного виклику
+let activeScenario = null;
+
+// Екземпляр клінічного тренінгу
+let training = null;
   // Окремі координати таймера після виконання SHOCK
 const SHOCK_TIMER_STORAGE_KEY = "mediana-shock-timer-position";
 
@@ -1221,6 +1232,7 @@ setCharged(false);
 
 renderDeviceState(getState());
 
+
 completedScreen.show(dischargedEnergy);
 
 // Переміщуємо таймер на окремі координати після SHOCK
@@ -1228,7 +1240,15 @@ completedScreenActive = true;
 applyShockTimerPosition();
 
 setMessage("Розряд виконано");
-    testResult.textContent = "Розряд виконано.";
+testResult.textContent = "Розряд виконано.";
+
+// ======================================
+// ПОВІДОМЛЕННЯ ТРЕНІНГУ ПРО ФАКТИЧНИЙ РОЗРЯД
+// ======================================
+training?.handleDeviceAction("shock-completed", {
+  energy: dischargedEnergy
+});
+
 
     return;
   }
@@ -1359,17 +1379,26 @@ const chargeControl = createChargeControl({
   duration: 5000,
   image: "mediana-charge.png",
 
+  // ПОЧАТОК: ЗАВЕРШЕННЯ ЗАРЯДЖАННЯ
   onComplete: ({ energy }) => {
-  completedScreen.setMedianaChargeActive(false);
-  completedScreen.setMedianaShockActive(true);
 
-  energyControl.close();
+    completedScreen.setMedianaChargeActive(false);
+    completedScreen.setMedianaShockActive(true);
 
-  shockScreen.show(
-    energy,
-    chargeControl.getPositions().screen
-  );
-},
+    energyControl.close();
+
+    shockScreen.show(
+      energy,
+      chargeControl.getPositions().screen
+    );
+
+    // Повідомляємо тренінг, що реальне заряджання завершено
+    training?.handleDeviceAction("charge-completed", {
+      energy
+    });
+
+  },
+  // КІНЕЦЬ: ЗАВЕРШЕННЯ ЗАРЯДЖАННЯ
   onCancel: () => {
     completedScreen.setMedianaChargeActive(false);
   }
@@ -1408,6 +1437,68 @@ const ecgRhythms = createEcgRhythms({
 });
 
 ecgRhythms.setEditorEnabled(editing);
+  
+// ======================================
+// MEDIANA D500 — ІНІЦІАЛІЗАЦІЯ ТРЕНІНГУ
+// ======================================
+
+training = createTraining({
+  container: document.getElementById("trainingContainer"),
+  deviceWrap: wrap,
+  ecgRhythms: ecgRhythms,
+
+  getRuntimeSeconds: () => {
+    if (runtimeStartedAt === null) return 0;
+
+    return Math.max(
+      0,
+      (Date.now() - runtimeStartedAt) / 1000
+    );
+  },
+
+  getSelectedEnergy: () => getState().energy,
+
+  getScenario: () => activeScenario,
+
+  onDeviceAction: (action, payload = {}) => {
+
+    if (action === "enable-energy-selection") {
+      energyControl.open();
+      testResult.textContent =
+        `На пристрої виберіть ${payload.targetEnergy} Дж.`;
+      return;
+    }
+
+    if (action === "start-charge") {
+      if (!training.canCharge()) {
+        testResult.textContent =
+          "Заряджання зараз недоступне.";
+        return;
+      }
+
+      if (!energyControl.isConfirmed()) {
+        testResult.textContent =
+          "Спочатку підтвердіть енергію на пристрої.";
+        return;
+      }
+
+      try {
+        chargeControl.start();
+        testResult.textContent = "Триває заряджання...";
+      } catch (error) {
+        testResult.textContent = error.message;
+      }
+
+      return;
+    }
+
+    if (action === "perform-shock") {
+      testResult.textContent =
+        "Перевірте безпеку та виконайте розряд фізичною кнопкою MEDIANA.";
+    }
+  }
+});
+
   // ======================================
 // ТЕСТУВАННЯ РИТМІВ ЕКГ
 // ======================================
@@ -1671,6 +1762,8 @@ const beginSimulationBtn =
 startShiftBtn.addEventListener("click", () => {
 
   const { callNumber: number, scenario } = getNextScenario();
+
+activeScenario = scenario;
 
   // Номер виклику
   document.getElementById("callNumber").textContent =
