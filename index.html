@@ -1806,7 +1806,10 @@ activeScenario = scenario;
   callScreen.hidden = false;
 
 });
-// СТАРТ СИМУЛЯЦІЇ
+
+// ======================================
+// СТАРТ СИМУЛЯЦІЇ ТА КЛІНІЧНОГО ТРЕНІНГУ
+// ======================================
 
 beginSimulationBtn.addEventListener("click", () => {
 
@@ -1814,7 +1817,13 @@ beginSimulationBtn.addEventListener("click", () => {
 
   simulator.classList.add("active");
 
+  // Запуск клінічного тренінгу з поточним сценарієм
+  training.start({
+    scenario: activeScenario
+  });
+
 });
+
 </script>
 
 </body>
