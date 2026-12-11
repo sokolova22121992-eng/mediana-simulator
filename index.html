@@ -1848,23 +1848,14 @@ beginSimulationBtn.addEventListener("click", () => {
   // Відкриваємо симулятор
   simulator.classList.add("active");
 
-  // Перемикаємо інтерфейс у режим тренінгу
+  // Вмикаємо режим тренінгу
   simulator.classList.add("training-mode");
 
   // Вимикаємо редагування зон
   setEditing(false);
 
-  // Вимикаємо редактори додаткових екранів
-  shockScreen.setEditorEnabled(false);
+  // Вимикаємо редактор екрана після розряду
   completedScreen.setEditorEnabled(false);
-  ecgRhythms.setEditorEnabled(false);
-
-  // Вимикаємо редактори екрана енергії
-  energyPositionEditing = false;
-  energyValuePositionEditing = false;
-
-  energyControl.setEditing(false);
-  energyControl.setValueEditing(false);
 
   // Запускаємо клінічний тренінг
   training.start({
@@ -1872,7 +1863,6 @@ beginSimulationBtn.addEventListener("click", () => {
   });
 
 });
-
 
 </script>
 
