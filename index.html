@@ -1774,7 +1774,11 @@ training = createTraining({
   },
 
   getSelectedEnergy: () => getState().energy,
+getDeviceState: () => getState(),
 
+onRhythmChange: rhythmId => {
+  ecgRhythms.start(rhythmId);
+},
   getScenario: () => activeScenario,
 
   onDeviceAction: (action, payload = {}) => {
@@ -2022,7 +2026,9 @@ function renderDeviceState(state) {
 subscribe(state => {
   renderDeviceState(state);
   syncRuntimeTimer(state);
-
+// Передаємо тренінгу фактичний стан MEDIANA.
+// Перехід до оцінки ритму відбудеться після реального ввімкнення пристрою.
+training?.handleDeviceState(state);
   completedScreen.setManualMode(
     state.power && state.mode === MODES.MANUAL
   );
