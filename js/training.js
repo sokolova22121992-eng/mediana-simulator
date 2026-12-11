@@ -68,9 +68,6 @@ const ACTION_LABELS = {
   "charge-completed": "Завершення заряджання",
   "shock-completed": "Виконання розряду",
   "rhythm-reassessment": "Повторна оцінка ритму",
-  "team-task-completed": "Виконання командного завдання",
-  "rhythm-assessment-requested": "Перехід до оцінки ритму",
-  "confirm-arrest": "Підтвердження раптової зупинки кровообігу",
   oxygen_away: "Відведення кисню від грудної клітки",
   gel: "Нанесення гелю на електроди",
   safety: "Перевірка безпеки перед розрядом",
@@ -84,11 +81,11 @@ export function createTraining({
   ecgRhythms,
   getRuntimeSeconds = () => 0,
   getSelectedEnergy = () => null,
+  getDeviceState = () => null,
   onDeviceAction = () => {},
   onRhythmChange = () => {},
   onTrainingComplete = () => {},
-  getScenario = () => null,
-  getDeviceState = () => null
+  getScenario = () => null
 } = {}) {
   if (!container) {
     throw new Error("createTraining: не передано container");
@@ -135,9 +132,6 @@ export function createTraining({
   let currentEnergyConfirmed = false;
   let currentChargeCompleted = false;
   let finalSafetyConfirmed = false;
-
-  let teamAssignments = {};
-  let completedTeamTasks = new Set();
 
   const now = () => Math.max(0, Number(getRuntimeSeconds()) || 0);
 
@@ -286,6 +280,15 @@ export function createTraining({
     container.querySelector(".training-content")?.append(feedback);
   }
 
+  function showTeamStatus(elementId, message) {
+    const status = container.querySelector(`#${elementId}`);
+
+    if (!status) return;
+
+    status.textContent = message;
+    status.classList.add("training-team-status-done");
+  }
+
   function renderFirstQuestion() {
     stage = "first-assessment";
 
@@ -360,81 +363,91 @@ export function createTraining({
     { id: "emt", label: "ЕМТ" }
   ];
 
+  // Парамедик 1 відповідає за дефібрилятор.
+  // Парамедик 2 та ЕМТ ділять між собою компресії й дихальні шляхи.
+  // Кисень автоматично закріплюється за відповідальним за дихальні шляхи.
   const TEAM_TASKS = [
     {
       id: "compressions",
-      label: "Компресії грудної клітки"
+      label: "Компресії грудної клітки",
+      allowed: ["paramedic2", "emt"]
     },
     {
       id: "airway",
-      label: "Встановлення орофарингеального повітроводу"
-    },
-    {
-      id: "ventilation",
-      label: "Вентиляція мішком із маскою"
-    },
-    {
-      id: "oxygen",
-      label: "Під'єднання кисню"
+      label: "Дихальні шляхи та вентиляція мішком із маскою",
+      allowed: ["paramedic2", "emt"]
     },
     {
       id: "monitor",
-      label: "Підготовка монітора/дефібрилятора"
+      label: "Підготовка та робота з монітором/дефібрилятором",
+      fixed: "paramedic1"
     }
   ];
+
+  let teamAssignments = {};
+  let completedTeamTasks = new Set();
 
   function renderAirway() {
     stage = "team-actions";
 
     const tasks = TEAM_TASKS.map(task => {
-      const assigned = teamAssignments[task.id] || "";
+      const assigned = task.fixed || teamAssignments[task.id] || "";
       const completed = completedTeamTasks.has(task.id);
 
-      const members = TEAM_MEMBERS.map(member => `
-        <option
-          value="${member.id}"
-          ${assigned === member.id ? "selected" : ""}>
-          ${member.label}
-        </option>
-      `).join("");
+      const members = (task.allowed || TEAM_MEMBERS.map(member => member.id))
+        .map(id => TEAM_MEMBERS.find(member => member.id === id))
+        .filter(Boolean)
+        .map(member => `
+          <option value="${member.id}" ${assigned === member.id ? "selected" : ""}>
+            ${member.label}
+          </option>
+        `).join("");
 
       return `
         <div class="training-team-task-card">
-          <div class="training-team-task-name">
-            ${escapeHtml(task.label)}
-          </div>
+          <div class="training-team-task-name">${escapeHtml(task.label)}</div>
 
-          <select
-            class="training-team-select"
-            data-team-assignment="${task.id}"
-            ${completed ? "disabled" : ""}>
-            <option value="">Оберіть відповідального</option>
-            ${members}
-          </select>
+          ${task.fixed
+            ? `<div class="training-team-status">Відповідальний: Парамедик 1</div>`
+            : `<select
+                 class="training-team-select"
+                 data-team-assignment="${task.id}"
+                 ${completed ? "disabled" : ""}>
+                 <option value="">Оберіть відповідального</option>
+                 ${members}
+               </select>`}
 
-          ${
-            completed
-              ? `<div class="training-team-status training-team-status-done">
-                   Виконано · ${
-                     TEAM_MEMBERS.find(member => member.id === assigned)?.label || ""
-                   }
-                 </div>`
-              : button(
-                  "complete-team-task",
-                  "Відмітити виконання",
-                  "training-team-complete"
-                ).replace(
-                  'data-training-action="complete-team-task"',
-                  `data-training-action="complete-team-task" data-task-id="${task.id}"`
-                )
-          }
+          ${task.id === "airway"
+            ? `<div class="training-team-status">
+                 Під'єднання кисню виконує цей самий працівник.
+               </div>`
+            : ""}
+
+          ${completed
+            ? `<div class="training-team-status training-team-status-done">
+                 Виконано · ${TEAM_MEMBERS.find(member => member.id === assigned)?.label || assigned}
+               </div>`
+            : button(
+                "complete-team-task",
+                "Відмітити виконання",
+                "training-team-complete"
+              ).replace(
+                'data-training-action="complete-team-task"',
+                `data-training-action="complete-team-task" data-task-id="${task.id}"`
+              )}
         </div>
       `;
     }).join("");
 
+    const rolesAssigned = Boolean(
+      teamAssignments.compressions &&
+      teamAssignments.airway &&
+      teamAssignments.compressions !== teamAssignments.airway
+    );
+
     render(shell(
       "РОЗПОДІЛ ОБОВ'ЯЗКІВ БРИГАДИ",
-      "Призначте відповідального за кожну дію.",
+      "Парамедик 1 працює з дефібрилятором. Парамедик 2 та ЕМТ розподіляють між собою компресії й дихальні шляхи.",
       `
         <div class="training-team-members">
           ${TEAM_MEMBERS.map(member => `
@@ -448,11 +461,11 @@ export function createTraining({
           ${tasks}
         </div>
 
-        <p class="training-team-hint">
-          Призначення та виконання завдань фіксуються окремо. Не затримуйте оцінку ритму.
-        </p>
-
-        ${button("open-rhythm-assessment", "ОЦІНКА РИТМУ")}
+        ${rolesAssigned
+          ? button("open-rhythm-assessment", "ОЦІНКА РИТМУ")
+          : `<p class="training-team-hint">
+               Призначте різних виконавців для компресій та дихальних шляхів.
+             </p>`}
       `
     ));
   }
@@ -462,7 +475,7 @@ export function createTraining({
 
     if (!task) return;
 
-    const assigned = teamAssignments[taskId];
+    const assigned = task.fixed || teamAssignments[taskId];
 
     if (!assigned) {
       showHint("Спочатку призначте відповідального за цю дію.");
@@ -474,10 +487,21 @@ export function createTraining({
     completedTeamTasks.add(taskId);
 
     const member = TEAM_MEMBERS.find(item => item.id === assigned);
+    const responsible = member?.label || assigned;
+
+    if (taskId === "airway") {
+      oxygenConnected = true;
+
+      record("oxygen", true, {
+        responsible,
+        connectedBy: "airway-team-member"
+      });
+    }
 
     record("team-task-completed", true, {
       task: task.label,
-      responsible: member?.label || assigned
+      responsible,
+      oxygenResponsible: taskId === "airway" ? responsible : undefined
     });
 
     renderAirway();
@@ -489,10 +513,25 @@ export function createTraining({
     if (!select || !container.contains(select)) return;
 
     const taskId = select.dataset.teamAssignment;
+    const selectedMember = select.value;
 
     if (completedTeamTasks.has(taskId)) return;
 
-    teamAssignments[taskId] = select.value;
+    if (selectedMember && Object.entries(teamAssignments).some(([otherTask, member]) =>
+      otherTask !== taskId &&
+      member === selectedMember &&
+      ["compressions", "airway"].includes(otherTask)
+    )) {
+      showHint(
+        "Цей працівник уже призначений на іншу роль. Компресії та дихальні шляхи мають виконувати різні члени бригади."
+      );
+
+      select.value = teamAssignments[taskId] || "";
+      return;
+    }
+
+    teamAssignments[taskId] = selectedMember;
+    renderAirway();
   }
 
   function renderPowerPrompt() {
@@ -514,8 +553,6 @@ export function createTraining({
       `
     ));
 
-    // Якщо пристрій уже ввімкнений, перевіряємо його фактичний стан.
-    // Інакше очікуємо оновлення зі спільного device-state через handleDeviceState().
     handleDeviceState(getDeviceState());
   }
 
@@ -524,7 +561,7 @@ export function createTraining({
       return false;
     }
 
-    if (state?.power !== true) return false;
+    if (!state?.power) return false;
 
     beginRhythmAssessment();
     return true;
@@ -627,8 +664,11 @@ export function createTraining({
         <div class="training-instruction">
           Забезпечте подачу кисню відповідно до обраного способу вентиляції.
         </div>
+
         ${oxygenConnected
-          ? `<p class="training-feedback training-feedback-success">Кисень під'єднано.</p>
+          ? `<p class="training-feedback training-feedback-success">
+               Кисень під'єднано.
+             </p>
              ${button("continue-cpr", "Продовжити")}`
           : button("connect-oxygen", "Приєднати 100% кисень")}
       `
@@ -653,6 +693,7 @@ export function createTraining({
         <div class="training-instruction">
           Розпочніть компресії грудної клітки та вентиляцію відповідно до клінічного алгоритму.
         </div>
+
         ${button("start-rhythm-assessment", "Перейти до оцінки ритму")}
       `
     ));
@@ -687,7 +728,10 @@ export function createTraining({
         <div class="training-instruction">
           Назва ритму не показується. Оберіть відповідь за ЕКГ.
         </div>
-        <div class="training-options">${options}</div>
+
+        <div class="training-options">
+          ${options}
+        </div>
       `
     ));
   }
@@ -756,7 +800,11 @@ export function createTraining({
           "ПУЛЬС НАЯВНИЙ",
           "Розряд у цьому сценарії не виконується.",
           `
-            <p>Не виконуйте дефібриляцію як при зупинці кровообігу. Подальша тактика потребує окремого алгоритму тахікардії з пульсом.</p>
+            <p>
+              Не виконуйте дефібриляцію як при зупинці кровообігу.
+              Подальша тактика потребує окремого алгоритму тахікардії з пульсом.
+            </p>
+
             ${button("complete-no-shock", "Завершити оцінку без розряду")}
           `
         ));
@@ -803,17 +851,29 @@ export function createTraining({
       `
         <div class="training-care-list">
           <div>
-            <strong>Внутрішньовенний доступ</strong>
-            <p>${ivEstablished ? "Виконано" : "Не виконано"}</p>
-            ${!ivEstablished ? button("establish-iv", "Забезпечити в/в доступ") : ""}
+            <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
+            <p>
+              Відповідальний: Парамедик 1 ·
+              ${ivEstablished ? "Виконано" : "Не виконано"}
+            </p>
+
+            ${!ivEstablished
+              ? button("establish-iv", "Забезпечити в/в доступ")
+              : ""}
           </div>
 
           ${needsAdrenaline ? `
             <div>
               <strong>Адреналін 1 мг</strong>
-              <p>${roundActions.some(item => item.action === "adrenaline") ? "Виконано" : "Потрібно виконати"}</p>
-              ${ivEstablished && !roundActions.some(item => item.action === "adrenaline")
-                ? button("give-adrenaline", "Ввести адреналін 1 мг")
+              <p>
+                ${roundActions.some(item => item.action === "adrenaline")
+                  ? "Виконано"
+                  : "Потрібно виконати"}
+              </p>
+
+              ${ivEstablished &&
+                !roundActions.some(item => item.action === "adrenaline")
+                ? button("give-adrenaline", "Ввести адреналін 1 мг за показаннями")
                 : ""}
             </div>
           ` : ""}
@@ -823,7 +883,8 @@ export function createTraining({
           ? button("complete-care", "Завершити етап")
           : ""}
 
-        ${ivEstablished && needsAdrenaline &&
+        ${ivEstablished &&
+          needsAdrenaline &&
           roundActions.some(item => item.action === "adrenaline")
           ? button("complete-care", "Завершити етап")
           : ""}
@@ -835,7 +896,11 @@ export function createTraining({
     if (ivEstablished) return;
 
     ivEstablished = true;
-    record("iv", true);
+
+    record("iv", true, {
+      responsible: "Парамедик 1"
+    });
+
     renderCareActions();
   }
 
@@ -851,7 +916,12 @@ export function createTraining({
     }
 
     lastAdrenalineAt = now();
-    record("adrenaline", true, { dose: "1 мг" });
+
+    record("adrenaline", true, {
+      dose: "1 мг",
+      responsible: "Парамедик 1"
+    });
+
     renderCareActions();
   }
 
@@ -861,8 +931,10 @@ export function createTraining({
       return;
     }
 
-    if (requiresAdrenalineNow() &&
-        !roundActions.some(item => item.action === "adrenaline")) {
+    if (
+      requiresAdrenalineNow() &&
+      !roundActions.some(item => item.action === "adrenaline")
+    ) {
       showHint(HINTS.adrenaline);
       return;
     }
@@ -881,19 +953,28 @@ export function createTraining({
           <div>
             <strong>Контактний гель</strong>
             <p>${gelApplied ? "Нанесено" : "Не нанесено"}</p>
-            ${!gelApplied ? button("apply-gel", "Нанести гель на електроди") : ""}
+
+            ${!gelApplied
+              ? button("apply-gel", "Нанести гель на електроди")
+              : ""}
           </div>
 
           <div>
             <strong>Відведення кисню</strong>
             <p>${oxygenMovedAway ? "Підтверджено" : "Не підтверджено"}</p>
-            ${!oxygenMovedAway ? button("confirm-oxygen-safety", "Відвести кисень від грудної клітки") : ""}
+
+            ${!oxygenMovedAway
+              ? button("confirm-oxygen-safety", "Відвести кисень від грудної клітки")
+              : ""}
           </div>
 
           <div>
             <strong>Безпека персоналу</strong>
             <p>${safetyChecked ? "Перевірено" : "Не перевірено"}</p>
-            ${!safetyChecked ? button("confirm-safety", "Перевірити безпеку") : ""}
+
+            ${!safetyChecked
+              ? button("confirm-safety", "Перевірити безпеку")
+              : ""}
           </div>
         </div>
 
@@ -957,7 +1038,12 @@ export function createTraining({
         <div class="training-energy-target">
           Цільове значення: <strong>${targetEnergy} Дж</strong>
         </div>
-        <p>Виберіть і підтвердіть потрібну енергію на самому дефібриляторі. Після підтвердження модуль автоматично перевірить значення.</p>
+
+        <p>
+          Виберіть і підтвердіть потрібну енергію на самому дефібриляторі.
+          Після підтвердження модуль автоматично перевірить значення.
+        </p>
+
         ${button("open-energy-selection", "Відкрити вибір енергії на пристрої")}
       `
     ));
@@ -982,7 +1068,10 @@ export function createTraining({
     }
 
     currentEnergyConfirmed = true;
-    record("energy-confirmed", true, { energy: selected });
+
+    record("energy-confirmed", true, {
+      energy: selected
+    });
 
     onDeviceAction("energy-confirmed", {
       energy: selected,
@@ -995,7 +1084,10 @@ export function createTraining({
       "ЗАРЯДЖАННЯ",
       `Підтверджено ${targetEnergy} Дж.`,
       `
-        <p>Виконайте заряджання за допомогою органів керування MEDIANA D500.</p>
+        <p>
+          Виконайте заряджання за допомогою органів керування MEDIANA D500.
+        </p>
+
         ${button("start-charge", "Зарядити дефібрилятор")}
       `
     ));
@@ -1025,7 +1117,9 @@ export function createTraining({
     safetyChecked = false;
     finalSafetyConfirmed = false;
 
-    record("charge-completed", true, { energy: targetEnergy });
+    record("charge-completed", true, {
+      energy: targetEnergy
+    });
 
     stage = "ready-to-shock";
 
@@ -1033,8 +1127,16 @@ export function createTraining({
       "ДЕФІБРИЛЯТОР ЗАРЯДЖЕНИЙ",
       `${targetEnergy} Дж.`,
       `
-        <p>Перед розрядом ще раз переконайтеся, що ніхто не торкається пацієнта, ліжка чи під’єднаного обладнання, а кисень відведено від грудної клітки.</p>
-        ${button("final-safety-check", "Повторно перевірити безпеку й виконати розряд")}
+        <p>
+          Перед розрядом ще раз переконайтеся, що ніхто не торкається
+          пацієнта, ліжка чи під’єднаного обладнання, а кисень відведено
+          від грудної клітки.
+        </p>
+
+        ${button(
+          "final-safety-check",
+          "Повторно перевірити безпеку й виконати розряд"
+        )}
       `
     ));
   }
@@ -1112,8 +1214,10 @@ export function createTraining({
       "Продовжуйте СЛР до наступної оцінки ритму.",
       `
         <div class="training-cycle-time">
-          Час від початку циклу: <strong>${formatTime(elapsed)}</strong>
+          Час від початку циклу:
+          <strong>${formatTime(elapsed)}</strong>
         </div>
+
         <div class="training-options">
           ${button("reassess-rhythm", "Повторна оцінка ритму")}
           ${button("show-report", "Завершити тренінг і сформувати звіт")}
@@ -1168,8 +1272,18 @@ export function createTraining({
       <tr>
         <td>${formatTime(item.time)}</td>
         <td>${escapeHtml(item.label)}</td>
-        <td>${item.correct ? "Правильно" : `Помилка${item.corrected ? " — виправлено" : ""}`}</td>
-        <td>${escapeHtml(Object.entries(item.details || {}).map(([key, value]) => `${key}: ${value}`).join("; "))}</td>
+        <td>
+          ${item.correct
+            ? "Правильно"
+            : `Помилка${item.corrected ? " — виправлено" : ""}`}
+        </td>
+        <td>
+          ${escapeHtml(
+            Object.entries(item.details || {})
+              .map(([key, value]) => `${key}: ${value}`)
+              .join("; ")
+          )}
+        </td>
       </tr>
     `).join("");
 
@@ -1191,10 +1305,12 @@ export function createTraining({
             <strong>${correctCount}</strong>
             <span>Зафіксованих правильних дій</span>
           </div>
+
           <div>
             <strong>${errorCount}</strong>
             <span>Помилок</span>
           </div>
+
           <div>
             <strong>${shockCount}</strong>
             <span>Виконаних розрядів</span>
@@ -1202,6 +1318,7 @@ export function createTraining({
         </div>
 
         <h3>Часові показники циклів</h3>
+
         <div class="training-table-wrap">
           <table class="training-table">
             <thead>
@@ -1212,11 +1329,15 @@ export function createTraining({
                 <th>Тривалість</th>
               </tr>
             </thead>
-            <tbody>${roundRows || "<tr><td colspan='4'>Цикли не завершені</td></tr>"}</tbody>
+
+            <tbody>
+              ${roundRows || "<tr><td colspan='4'>Цикли не завершені</td></tr>"}
+            </tbody>
           </table>
         </div>
 
         <h3>Хронологія дій</h3>
+
         <div class="training-table-wrap">
           <table class="training-table">
             <thead>
@@ -1227,6 +1348,7 @@ export function createTraining({
                 <th>Деталі / виправлення</th>
               </tr>
             </thead>
+
             <tbody>${rows}</tbody>
           </table>
         </div>
@@ -1273,6 +1395,7 @@ export function createTraining({
 
   function handleClick(event) {
     const control = event.target.closest("[data-training-action]");
+
     if (!control || !container.contains(control)) return;
 
     const action = control.dataset.trainingAction;
@@ -1304,14 +1427,26 @@ export function createTraining({
 
       case "emt-airway":
         record("emt-airway", true);
+        showTeamStatus(
+          "emtStatus",
+          "Орофарингеальний повітровід встановлено"
+        );
         break;
 
       case "emt-ventilation":
         record("emt-ventilation", true);
+        showTeamStatus(
+          "emtStatus",
+          "Вентиляцію повітряним мішком розпочато"
+        );
         break;
 
       case "paramedic-compressions":
         record("paramedic-compressions", true);
+        showTeamStatus(
+          "paramedicStatus",
+          "Компресії грудної клітки розпочато"
+        );
         break;
 
       case "airway-lma":
@@ -1449,6 +1584,7 @@ export function createTraining({
     targetEnergy = 150;
 
     airwayType = null;
+
     auscultation = {
       stomach: false,
       left: false,
@@ -1554,10 +1690,12 @@ export function createTraining({
     canCharge,
     canShock,
     getReport,
+
     getOxygenState: () => ({
       connected: oxygenConnected,
       movedAway: oxygenMovedAway
     }),
+
     getSafetyState: () => ({
       gelApplied,
       safetyChecked
