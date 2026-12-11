@@ -554,6 +554,34 @@ button, select { font: inherit; }
   margin: -10px 0 22px;
   text-align: center;
 } 
+  
+/* ======================================
+   РЕЖИМ КЛІНІЧНОГО ТРЕНІНГУ
+   Приховування технічних панелей
+====================================== */
+
+.simulator.training-mode .workspace > h1,
+.simulator.training-mode .workspace > .toolbar,
+.simulator.training-mode .workspace > h2,
+.simulator.training-mode .workspace > #zoneSelect,
+.simulator.training-mode .workspace > #help,
+.simulator.training-mode .workspace > .info {
+  display: none !important;
+}
+
+/* Приховуємо плаваючі кнопки налаштування */
+.simulator.training-mode #energyPositionBtn,
+.simulator.training-mode #energyValuePositionBtn {
+  display: none !important;
+}
+
+/* Оформлення робочої області тренінгу */
+.simulator.training-mode .workspace {
+  padding: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 </style>
 </head>
 
@@ -1811,18 +1839,40 @@ activeScenario = scenario;
 // СТАРТ СИМУЛЯЦІЇ ТА КЛІНІЧНОГО ТРЕНІНГУ
 // ======================================
 
+
 beginSimulationBtn.addEventListener("click", () => {
 
+  // Ховаємо екран виклику
   callScreen.hidden = true;
 
+  // Відкриваємо симулятор
   simulator.classList.add("active");
 
-  // Запуск клінічного тренінгу з поточним сценарієм
+  // Перемикаємо інтерфейс у режим тренінгу
+  simulator.classList.add("training-mode");
+
+  // Вимикаємо редагування зон
+  setEditing(false);
+
+  // Вимикаємо редактори додаткових екранів
+  shockScreen.setEditorEnabled(false);
+  completedScreen.setEditorEnabled(false);
+  ecgRhythms.setEditorEnabled(false);
+
+  // Вимикаємо редактори екрана енергії
+  energyPositionEditing = false;
+  energyValuePositionEditing = false;
+
+  energyControl.setEditing(false);
+  energyControl.setValueEditing(false);
+
+  // Запускаємо клінічний тренінг
   training.start({
     scenario: activeScenario
   });
 
 });
+
 
 </script>
 
