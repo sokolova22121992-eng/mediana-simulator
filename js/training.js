@@ -1,4 +1,3 @@
-
 // js/training.js
 // MEDIANA D500 — інтерактивний клінічний тренінг
 //
@@ -69,6 +68,9 @@ const ACTION_LABELS = {
   "charge-completed": "Завершення заряджання",
   "shock-completed": "Виконання розряду",
   "rhythm-reassessment": "Повторна оцінка ритму",
+  "team-task-completed": "Виконання командного завдання",
+  "rhythm-assessment-requested": "Перехід до оцінки ритму",
+  "confirm-arrest": "Підтвердження раптової зупинки кровообігу",
   oxygen_away: "Відведення кисню від грудної клітки",
   gel: "Нанесення гелю на електроди",
   safety: "Перевірка безпеки перед розрядом",
@@ -85,7 +87,8 @@ export function createTraining({
   onDeviceAction = () => {},
   onRhythmChange = () => {},
   onTrainingComplete = () => {},
-  getScenario = () => null
+  getScenario = () => null,
+  getDeviceState = () => null
 } = {}) {
   if (!container) {
     throw new Error("createTraining: не передано container");
@@ -132,6 +135,9 @@ export function createTraining({
   let currentEnergyConfirmed = false;
   let currentChargeCompleted = false;
   let finalSafetyConfirmed = false;
+
+  let teamAssignments = {};
+  let completedTeamTasks = new Set();
 
   const now = () => Math.max(0, Number(getRuntimeSeconds()) || 0);
 
@@ -279,33 +285,34 @@ export function createTraining({
     feedback.textContent = message;
     container.querySelector(".training-content")?.append(feedback);
   }
-  function showTeamStatus(elementId, message) {
-    const status = container.querySelector(`#${elementId}`);
 
-    if (!status) return;
-
-    status.textContent = message;
-    status.classList.add("training-team-status-done");
-  }
-  
   function renderFirstQuestion() {
     stage = "first-assessment";
 
-    const options = FIRST_ACTIONS.map((item, index) => `
+    const options = shuffle(
+      FIRST_ACTIONS.map((item, index) => ({ item, index }))
+    ).map(({ item, index }) => `
       <button
         type="button"
         class="training-option"
         data-training-action="first-answer"
         data-answer="${index}">
-        ${index + 1}. ${escapeHtml(item)}
+        ${escapeHtml(item)}
       </button>
     `).join("");
 
-    render(shell(
-      "ПЕРВИННА ОЦІНКА",
-      "Яка ваша наступна дія?",
-      `<div class="training-options">${options}</div>`
-    ));
+    render(`
+      <section class="training-panel">
+        <div class="training-content training-first-assessment">
+          <div class="training-question">
+            Яка ваша наступна дія?
+          </div>
+          <div class="training-options">
+            ${options}
+          </div>
+        </div>
+      </section>
+    `);
   }
 
   function handleFirstAnswer(index) {
@@ -318,9 +325,9 @@ export function createTraining({
     firstAssessmentCompleted = true;
     record("first-assessment", true);
 
-       render(shell(
-      "УВАГА! КРИТИЧНИЙ СТАН",
-      "Первинну оцінку завершено.",
+    render(shell(
+      "УВАГА",
+      "",
       `
         <div class="training-arrest-alert">
           <div class="training-arrest-alert-icon">!</div>
@@ -333,9 +340,7 @@ export function createTraining({
             ПУЛЬС ВІДСУТНІЙ
           </div>
 
-          <p>
-            Виявлено ознаки раптової зупинки кровообігу.
-          </p>
+          <p>Виявлено ознаки раптової зупинки кровообігу.</p>
 
           ${button(
             "confirm-arrest",
@@ -349,63 +354,180 @@ export function createTraining({
     stage = "assessment-result";
   }
 
-    function renderAirway() {
+  const TEAM_MEMBERS = [
+    { id: "paramedic1", label: "Парамедик 1" },
+    { id: "paramedic2", label: "Парамедик 2" },
+    { id: "emt", label: "ЕМТ" }
+  ];
+
+  const TEAM_TASKS = [
+    {
+      id: "compressions",
+      label: "Компресії грудної клітки"
+    },
+    {
+      id: "airway",
+      label: "Встановлення орофарингеального повітроводу"
+    },
+    {
+      id: "ventilation",
+      label: "Вентиляція мішком із маскою"
+    },
+    {
+      id: "oxygen",
+      label: "Під'єднання кисню"
+    },
+    {
+      id: "monitor",
+      label: "Підготовка монітора/дефібрилятора"
+    }
+  ];
+
+  function renderAirway() {
     stage = "team-actions";
 
+    const tasks = TEAM_TASKS.map(task => {
+      const assigned = teamAssignments[task.id] || "";
+      const completed = completedTeamTasks.has(task.id);
+
+      const members = TEAM_MEMBERS.map(member => `
+        <option
+          value="${member.id}"
+          ${assigned === member.id ? "selected" : ""}>
+          ${member.label}
+        </option>
+      `).join("");
+
+      return `
+        <div class="training-team-task-card">
+          <div class="training-team-task-name">
+            ${escapeHtml(task.label)}
+          </div>
+
+          <select
+            class="training-team-select"
+            data-team-assignment="${task.id}"
+            ${completed ? "disabled" : ""}>
+            <option value="">Оберіть відповідального</option>
+            ${members}
+          </select>
+
+          ${
+            completed
+              ? `<div class="training-team-status training-team-status-done">
+                   Виконано · ${
+                     TEAM_MEMBERS.find(member => member.id === assigned)?.label || ""
+                   }
+                 </div>`
+              : button(
+                  "complete-team-task",
+                  "Відмітити виконання",
+                  "training-team-complete"
+                ).replace(
+                  'data-training-action="complete-team-task"',
+                  `data-training-action="complete-team-task" data-task-id="${task.id}"`
+                )
+          }
+        </div>
+      `;
+    }).join("");
+
     render(shell(
-      "РОЗПОДІЛ ДІЙ У БРИГАДІ",
-      "Кожен член бригади виконує визначене завдання.",
+      "РОЗПОДІЛ ОБОВ'ЯЗКІВ БРИГАДИ",
+      "Призначте відповідального за кожну дію.",
       `
-        <div class="training-team-grid">
-
-          <div class="training-team-card">
-            <div class="training-team-role">ЕМТ</div>
-
-            <div class="training-team-task">
-              ЗАБЕЗПЕЧЕННЯ ДИХАЛЬНИХ ШЛЯХІВ
+        <div class="training-team-members">
+          ${TEAM_MEMBERS.map(member => `
+            <div class="training-team-member">
+              ${escapeHtml(member.label)}
             </div>
+          `).join("")}
+        </div>
 
-            <div class="training-team-action">
-              ${button(
-                "emt-airway",
-                "Встановити орофарингеальний повітровід"
-              )}
-            </div>
+        <div class="training-team-task-list">
+          ${tasks}
+        </div>
 
-            <div class="training-team-action">
-              ${button(
-                "emt-ventilation",
-                "Розпочати вентиляцію повітряним мішком"
-              )}
-            </div>
+        <p class="training-team-hint">
+          Призначення та виконання завдань фіксуються окремо. Не затримуйте оцінку ритму.
+        </p>
 
-            <div class="training-team-status" id="emtStatus">
-              Завдання не виконані
-            </div>
+        ${button("open-rhythm-assessment", "ОЦІНКА РИТМУ")}
+      `
+    ));
+  }
+
+  function completeTeamTask(taskId) {
+    const task = TEAM_TASKS.find(item => item.id === taskId);
+
+    if (!task) return;
+
+    const assigned = teamAssignments[taskId];
+
+    if (!assigned) {
+      showHint("Спочатку призначте відповідального за цю дію.");
+      return;
+    }
+
+    if (completedTeamTasks.has(taskId)) return;
+
+    completedTeamTasks.add(taskId);
+
+    const member = TEAM_MEMBERS.find(item => item.id === assigned);
+
+    record("team-task-completed", true, {
+      task: task.label,
+      responsible: member?.label || assigned
+    });
+
+    renderAirway();
+  }
+
+  function handleTeamAssignment(event) {
+    const select = event.target.closest("[data-team-assignment]");
+
+    if (!select || !container.contains(select)) return;
+
+    const taskId = select.dataset.teamAssignment;
+
+    if (completedTeamTasks.has(taskId)) return;
+
+    teamAssignments[taskId] = select.value;
+  }
+
+  function renderPowerPrompt() {
+    stage = "waiting-device-power";
+
+    render(shell(
+      "ОЦІНКА РИТМУ",
+      "",
+      `
+        <div class="training-arrest-alert">
+          <div class="training-arrest-alert-title">
+            УВІМКНІТЬ ДЕФІБРИЛЯТОР
           </div>
 
-          <div class="training-team-card">
-            <div class="training-team-role">ПАРАМЕДИК</div>
-
-            <div class="training-team-task">
-              КОМПРЕСІЇ ГРУДНОЇ КЛІТКИ
-            </div>
-
-            <div class="training-team-action">
-              ${button(
-                "paramedic-compressions",
-                "Розпочати компресії грудної клітки"
-              )}
-            </div>
-
-            <div class="training-team-status" id="paramedicStatus">
-              Завдання не виконане
-            </div>
-          </div>
-
+          <p>
+            Увімкніть MEDIANA D500 для продовження оцінки ритму.
+          </p>
         </div>
       `
     ));
+
+    // Якщо пристрій уже ввімкнений, перевіряємо його фактичний стан.
+    // Інакше очікуємо оновлення зі спільного device-state через handleDeviceState().
+    handleDeviceState(getDeviceState());
+  }
+
+  function handleDeviceState(state) {
+    if (!active || stage !== "waiting-device-power") {
+      return false;
+    }
+
+    if (state?.power !== true) return false;
+
+    beginRhythmAssessment();
+    return true;
   }
 
   function selectAirway(type) {
@@ -1160,28 +1282,36 @@ export function createTraining({
         handleFirstAnswer(Number(control.dataset.answer));
         break;
 
-           case "continue-airway":
+      case "continue-airway":
         renderAirway();
         break;
 
       case "confirm-arrest":
         record("confirm-arrest", true);
+        teamAssignments = {};
+        completedTeamTasks = new Set();
         renderAirway();
+        break;
+
+      case "complete-team-task":
+        completeTeamTask(control.dataset.taskId);
+        break;
+
+      case "open-rhythm-assessment":
+        record("rhythm-assessment-requested", true);
+        renderPowerPrompt();
         break;
 
       case "emt-airway":
         record("emt-airway", true);
-        showTeamStatus("emtStatus", "Орофарингеальний повітровід встановлено");
         break;
 
       case "emt-ventilation":
         record("emt-ventilation", true);
-        showTeamStatus("emtStatus", "Вентиляцію повітряним мішком розпочато");
         break;
 
       case "paramedic-compressions":
         record("paramedic-compressions", true);
-        showTeamStatus("paramedicStatus", "Компресії грудної клітки розпочато");
         break;
 
       case "airway-lma":
@@ -1352,7 +1482,11 @@ export function createTraining({
     currentChargeCompleted = false;
     finalSafetyConfirmed = false;
 
+    teamAssignments = {};
+    completedTeamTasks = new Set();
+
     container.addEventListener("click", handleClick);
+    container.addEventListener("change", handleTeamAssignment);
 
     renderFirstQuestion();
   }
@@ -1362,6 +1496,7 @@ export function createTraining({
     stage = "idle";
 
     container.removeEventListener("click", handleClick);
+    container.removeEventListener("change", handleTeamAssignment);
 
     if (ecgRhythms?.stop) {
       ecgRhythms.stop();
@@ -1410,6 +1545,7 @@ export function createTraining({
     start,
     stop,
     handleDeviceAction,
+    handleDeviceState,
     isActive,
     getStage,
     getRhythmCategory,
