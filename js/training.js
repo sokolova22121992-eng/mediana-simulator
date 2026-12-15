@@ -1,9 +1,6 @@
 // js/training.js
-// MEDIANA D500 — інтерактивний клінічний тренінг
-//
-// Модуль керує навчальним сценарієм і не дублює логіку дефібрилятора.
-// Усі операції з пристроєм виконуються через callback onDeviceAction,
-// який потрібно під'єднати до наявних модулів у index.html.
+// MEDIANA D500 — навчальний модуль
+// Початковий екран: тільки кнопка «ОЦІНИТИ РИТМ».
 
 const RHYTHMS = [
   { id: "vf_coarse", category: "vf", label: "Фібриляція шлуночків" },
@@ -12,67 +9,11 @@ const RHYTHMS = [
   { id: "asystole", category: "asystole", label: "Асистолія" }
 ];
 
-const RHYTHM_ANSWER_LABELS = {
+const RHYTHM_LABELS = {
   vf: "Фібриляція шлуночків",
   vt: "Шлуночкова тахікардія",
   sinus: "Синусовий ритм",
   asystole: "Асистолія"
-};
-
-const FIRST_ACTIONS = [
-  "Відновити ПДШ, оцінити дихання та пульс на центрі до 10 с",
-  "Ввімкнути дефібрилятор та оцінити ритм",
-  "Розпочати компресію ГК",
-  "Розпочати штучну вентиляцію мішком Амбу",
-  "Внутрішньовенний доступ"
-];
-
-const HINTS = {
-  firstAssessment:
-    "Спочатку забезпечте прохідність дихальних шляхів та оцініть дихання і центральний пульс. Оцінювання не повинно тривати понад 10 секунд.",
-  airway:
-    "Потрібно забезпечити прохідність дихальних шляхів відповідним надгортанним повітроводом.",
-  stomach:
-    "Почніть перевірку з аускультації епігастрію — проєкції шлунка.",
-  lungs:
-    "Потрібно вислухати обидві легені. Кожну сторону — один раз.",
-  oxygen:
-    "Приєднайте кисень із концентрацією 100% відповідно до обраного способу вентиляції.",
-  gel:
-    "Нанесіть контактний гель на контактні поверхні ручних електродів, якщо він передбачений конструкцією електродів.",
-  safety:
-    "Перед розрядом переконайтеся, що кисень відведено від грудної клітки, а ніхто не торкається пацієнта, ліжка чи під’єднаного обладнання.",
-  energy:
-    "Перевірте показання до дефібриляції та виберіть потрібну енергію.",
-  pulse:
-    "Оцініть центральний пульс. Не витрачайте на оцінку понад 10 секунд.",
-  iv:
-    "Забезпечте внутрішньовенний доступ.",
-  adrenaline:
-    "Перевірте показання та час попереднього введення адреналіну."
-};
-
-const ACTION_LABELS = {
-  airway_lma: "Встановлення ларингеальної маски",
-  airway_igel: "Встановлення i-gel",
-  auscultate_stomach: "Аускультація епігастрію",
-  auscultate_left: "Аускультація лівої легені",
-  auscultate_right: "Аускультація правої легені",
-  oxygen: "Приєднання 100% кисню",
-  "rhythm-recognition": "Розпізнавання ритму ЕКГ",
-  "first-assessment-wrong": "Помилка первинної оцінки",
-  "pulse-absent": "Перевірка центрального пульсу: відсутній",
-  "pulse-present": "Перевірка центрального пульсу: наявний",
-  "wrong-energy": "Неправильний вибір енергії",
-  "energy-confirmed": "Підтвердження енергії",
-  "charge-completed": "Завершення заряджання",
-  "shock-completed": "Виконання розряду",
-  "rhythm-reassessment": "Повторна оцінка ритму",
-  oxygen_away: "Відведення кисню від грудної клітки",
-  gel: "Нанесення гелю на електроди",
-  safety: "Перевірка безпеки перед розрядом",
-  iv: "Внутрішньовенний доступ",
-  adrenaline: "Введення адреналіну"
 };
 
 export function createTraining({
@@ -82,102 +23,192 @@ export function createTraining({
   getRuntimeSeconds = () => 0,
   getSelectedEnergy = () => null,
   getDeviceState = () => null,
+  isManualMode = state =>
+    Boolean(state?.power && (
+      state?.mode === "manual" ||
+      state?.mode === "MANUAL"
+    )),
   onDeviceAction = () => {},
   onRhythmChange = () => {},
   onTrainingComplete = () => {},
   getScenario = () => null
 } = {}) {
+
   if (!container) {
     throw new Error("createTraining: не передано container");
   }
 
   let active = false;
   let stage = "idle";
-  let scenario = null;
 
   let currentRhythm = null;
-  let round = 0;
-  let targetEnergy = 150;
-
-  let airwayType = null;
-  let auscultation = {
-    stomach: false,
-    left: false,
-    right: false
-  };
-
-  let oxygenConnected = false;
-  let oxygenMovedAway = false;
-  let gelApplied = false;
-  let safetyChecked = false;
-  let ivEstablished = false;
-  let lastAdrenalineAt = null;
-
-  let pulseAssessment = null;
   let rhythmDeck = [];
   let rhythmDeckPosition = 0;
 
-  let roundStartedAt = 0;
+  let round = 0;
+  let targetEnergy = 150;
+
   let actions = [];
   let errors = [];
-  let roundActions = [];
   let completedRounds = [];
-  let defibProgress = null;
+  let roundActions = [];
 
-  let firstAssessmentCompleted = false;
-  let airwayCompleted = false;
-  let firstRhythmAssessmentCompleted = false;
+  let scenario = null;
+  let roundStartedAt = 0;
 
   let shockCount = 0;
   let currentEnergyConfirmed = false;
   let currentChargeCompleted = false;
+
+  let gelApplied = false;
+  let oxygenMovedAway = false;
   let finalSafetyConfirmed = false;
 
-  const now = () => Math.max(0, Number(getRuntimeSeconds()) || 0);
+  let ivEstablished = false;
+  let lastAdrenalineAt = null;
 
-  function record(action, correct = true, details = {}) {
-    const entry = {
-      time: now(),
-      round,
-      action,
-      label: ACTION_LABELS[action] || action,
-      correct,
-      details
-    };
+  const now = () =>
+    Math.max(0, Number(getRuntimeSeconds()) || 0);
 
-    actions.push(entry);
-    roundActions.push(entry);
+  function ensureStyles() {
+    if (document.getElementById("mediana-training-styles")) return;
 
-    if (!correct) {
-      entry.corrected = false;
-      errors.push(entry);
-    } else {
-      const correctionMap = {
-        "rhythm-recognition": "rhythm-recognition",
-        "energy-confirmed": "wrong-energy",
-        "first-assessment": "first-assessment-wrong",
-        "pulse-present": "pulse-absent",
-        "oxygen_away": "oxygen-away-before-connection"
-      };
+    const style = document.createElement("style");
+    style.id = "mediana-training-styles";
 
-      const previousAction = correctionMap[action];
+    style.textContent = `
+      .training-rhythm-screen {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        min-height: 300px;
+        padding: 24px;
+      }
 
-      if (previousAction) {
-        const previousError = [...errors].reverse().find(item =>
-          item.action === previousAction && !item.corrected
-        );
+      .training-button-rhythm {
+        width: min(100%, 560px);
+        min-height: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        border: 2px solid #41677f;
+        border-radius: 18px;
+        background: #17364b;
+        color: #f4f8fb;
+        font-size: clamp(20px, 2vw, 28px);
+        font-weight: 800;
+        letter-spacing: .04em;
+        cursor: pointer;
+        transition: .2s ease;
+      }
 
-        if (previousError) {
-          previousError.corrected = true;
-          entry.details = {
-            ...entry.details,
-            corrects: previousAction
-          };
+      .training-button-rhythm-ready {
+        color: #062414;
+        background: #35d879;
+        border-color: #8affb6;
+        box-shadow:
+          0 0 0 3px #35d87933,
+          0 0 28px #35d87999;
+        animation: mediana-rhythm-pulse 1.35s ease-in-out infinite;
+      }
+
+      .training-button-rhythm-ready:hover {
+        background: #55e991;
+      }
+
+      .training-rhythm-icon {
+        font-size: 36px;
+      }
+
+      .training-rhythm-status {
+        color: #c5d5e0;
+        text-align: center;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .training-content {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .training-options,
+      .training-action-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .training-button {
+        padding: 14px 18px;
+        border: 1px solid #41677f;
+        border-radius: 10px;
+        background: #17364b;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .training-button:hover {
+        background: #24516c;
+      }
+
+      .training-feedback {
+        padding: 14px;
+        border-radius: 10px;
+        line-height: 1.5;
+      }
+
+      .training-feedback-warning {
+        background: #49351b;
+        color: #ffe0a3;
+      }
+
+      .training-feedback-success {
+        background: #173e2a;
+        color: #a8f5c2;
+      }
+
+      .training-instruction {
+        padding: 18px;
+        border-radius: 12px;
+        background: #172b3a;
+        color: #f2f7fb;
+        line-height: 1.6;
+      }
+
+      .training-pulse-message {
+        padding: 20px;
+        border: 1px solid #4a7189;
+        border-radius: 12px;
+        background: #172b3a;
+        color: #f2f7fb;
+        font-size: 18px;
+        line-height: 1.55;
+      }
+
+      @keyframes mediana-rhythm-pulse {
+        0%, 100% {
+          box-shadow: 0 0 0 2px #35d87922, 0 0 12px #35d87955;
+        }
+        50% {
+          box-shadow: 0 0 0 6px #35d87944, 0 0 30px #35d879bb;
         }
       }
-    }
 
-    return entry;
+      @media (prefers-reduced-motion: reduce) {
+        .training-button-rhythm-ready {
+          animation: none;
+        }
+      }
+    `;
+
+    document.head.append(style);
   }
 
   function escapeHtml(value) {
@@ -188,35 +219,6 @@ export function createTraining({
       '"': "&quot;",
       "'": "&#039;"
     })[char]);
-  }
-
-  function formatTime(seconds) {
-    const value = Math.max(0, Math.floor(Number(seconds) || 0));
-    const minutes = Math.floor(value / 60);
-    const remaining = value % 60;
-
-    return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
-  }
-
-  function nextRhythm() {
-    if (rhythmDeckPosition >= rhythmDeck.length) {
-      // Кожен цикл містить усі чотири ритми рівно по одному разу.
-      rhythmDeck = shuffle(RHYTHMS);
-      rhythmDeckPosition = 0;
-    }
-
-    return { ...rhythmDeck[rhythmDeckPosition++] };
-  }
-
-  function shuffle(items) {
-    const result = [...items];
-
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-
-    return result;
   }
 
   function render(content) {
@@ -235,7 +237,9 @@ export function createTraining({
           ? `<div class="training-description">${escapeHtml(description)}</div>`
           : ""}
       </div>
-      <div class="training-content">${content}</div>
+      <div class="training-content">
+        ${content}
+      </div>
     `;
   }
 
@@ -251,288 +255,77 @@ export function createTraining({
   }
 
   function showHint(message) {
-    const existing = container.querySelector(".training-feedback");
+    let feedback = container.querySelector(".training-feedback");
 
-    if (existing) {
-      existing.innerHTML = escapeHtml(message);
-      existing.className = "training-feedback training-feedback-warning";
-      return;
+    if (!feedback) {
+      feedback = document.createElement("div");
+      feedback.className = "training-feedback";
+      container.querySelector(".training-content")?.append(feedback);
     }
 
-    const feedback = document.createElement("div");
-    feedback.className = "training-feedback training-feedback-warning";
+    feedback.className =
+      "training-feedback training-feedback-warning";
+
     feedback.textContent = message;
-    container.querySelector(".training-content")?.append(feedback);
   }
 
   function showSuccess(message) {
-    const existing = container.querySelector(".training-feedback");
+    let feedback = container.querySelector(".training-feedback");
 
-    if (existing) {
-      existing.textContent = message;
-      existing.className = "training-feedback training-feedback-success";
-      return;
+    if (!feedback) {
+      feedback = document.createElement("div");
+      feedback.className = "training-feedback";
+      container.querySelector(".training-content")?.append(feedback);
     }
 
-    const feedback = document.createElement("div");
-    feedback.className = "training-feedback training-feedback-success";
+    feedback.className =
+      "training-feedback training-feedback-success";
+
     feedback.textContent = message;
-    container.querySelector(".training-content")?.append(feedback);
   }
 
-  function showTeamStatus(elementId, message) {
-    const status = container.querySelector(`#${elementId}`);
+  function record(action, correct = true, details = {}) {
+    const entry = {
+      time: now(),
+      round,
+      action,
+      correct,
+      details
+    };
 
-    if (!status) return;
+    actions.push(entry);
+    roundActions.push(entry);
 
-    status.textContent = message;
-    status.classList.add("training-team-status-done");
-  }
-
-  function renderFirstQuestion() {
-    stage = "first-assessment";
-
-    const options = shuffle(
-      FIRST_ACTIONS.map((item, index) => ({ item, index }))
-    ).map(({ item, index }) => `
-      <button
-        type="button"
-        class="training-option"
-        data-training-action="first-answer"
-        data-answer="${index}">
-        ${escapeHtml(item)}
-      </button>
-    `).join("");
-
-    render(`
-      <section class="training-panel">
-        <div class="training-content training-first-assessment">
-          <div class="training-question">
-            Яка ваша наступна дія?
-          </div>
-          <div class="training-options">
-            ${options}
-          </div>
-        </div>
-      </section>
-    `);
-  }
-
-  function handleFirstAnswer(index) {
-    if (index !== 0) {
-      record("first-assessment-wrong", false, { selected: index });
-      showHint(HINTS.firstAssessment);
-      return;
+    if (!correct) {
+      errors.push(entry);
     }
 
-    firstAssessmentCompleted = true;
-    record("first-assessment", true);
-
-    render(shell(
-      "УВАГА",
-      "",
-      `
-        <div class="training-arrest-alert">
-          <div class="training-arrest-alert-icon">!</div>
-
-          <div class="training-arrest-alert-title">
-            ДИХАННЯ ВІДСУТНЄ
-          </div>
-
-          <div class="training-arrest-alert-title">
-            ПУЛЬС ВІДСУТНІЙ
-          </div>
-
-          <p>Виявлено ознаки раптової зупинки кровообігу.</p>
-
-          ${button(
-            "confirm-arrest",
-            "ПІДТВЕРДИТИ РАПТОВУ ЗУПИНКУ КРОВООБІГУ",
-            "training-button-danger"
-          )}
-        </div>
-      `
-    ));
-
-    stage = "assessment-result";
+    return entry;
   }
 
-  const TEAM_MEMBERS = [
-    { id: "paramedic1", label: "Парамедик 1" },
-    { id: "paramedic2", label: "Парамедик 2" },
-    { id: "emt", label: "ЕМТ" }
-  ];
+  function shuffle(items) {
+    const result = [...items];
 
-  // Парамедик 1 відповідає за дефібрилятор.
-  // Парамедик 2 та ЕМТ ділять між собою компресії й дихальні шляхи.
-  // Кисень автоматично закріплюється за відповідальним за дихальні шляхи.
-  const TEAM_TASKS = [
-    {
-      id: "compressions",
-      label: "Компресії грудної клітки",
-      allowed: ["paramedic2", "emt"]
-    },
-    {
-      id: "airway",
-      label: "Дихальні шляхи та вентиляція мішком із маскою",
-      allowed: ["paramedic2", "emt"]
-    },
-    {
-      id: "monitor",
-      label: "Підготовка та робота з монітором/дефібрилятором",
-      fixed: "paramedic1"
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
     }
-  ];
 
-  let teamAssignments = {};
-  let completedTeamTasks = new Set();
-
-  function renderAirway() {
-    stage = "team-actions";
-
-    const tasks = TEAM_TASKS.map(task => {
-      const assigned = task.fixed || teamAssignments[task.id] || "";
-      const completed = completedTeamTasks.has(task.id);
-
-      const members = (task.allowed || TEAM_MEMBERS.map(member => member.id))
-        .map(id => TEAM_MEMBERS.find(member => member.id === id))
-        .filter(Boolean)
-        .map(member => `
-          <option value="${member.id}" ${assigned === member.id ? "selected" : ""}>
-            ${member.label}
-          </option>
-        `).join("");
-
-      return `
-        <div class="training-team-task-card">
-          <div class="training-team-task-name">${escapeHtml(task.label)}</div>
-
-          ${task.fixed
-            ? `<div class="training-team-status">Відповідальний: Парамедик 1</div>`
-            : `<select
-                 class="training-team-select"
-                 data-team-assignment="${task.id}"
-                 ${completed ? "disabled" : ""}>
-                 <option value="">Оберіть відповідального</option>
-                 ${members}
-               </select>`}
-
-          ${task.id === "airway"
-            ? `<div class="training-team-status">
-                 Під'єднання кисню виконує цей самий працівник.
-               </div>`
-            : ""}
-
-          ${completed
-            ? `<div class="training-team-status training-team-status-done">
-                 Виконано · ${TEAM_MEMBERS.find(member => member.id === assigned)?.label || assigned}
-               </div>`
-            : button(
-                "complete-team-task",
-                "Відмітити виконання",
-                "training-team-complete"
-              ).replace(
-                'data-training-action="complete-team-task"',
-                `data-training-action="complete-team-task" data-task-id="${task.id}"`
-              )}
-        </div>
-      `;
-    }).join("");
-
-    const rolesAssigned = Boolean(
-      teamAssignments.compressions &&
-      teamAssignments.airway &&
-      teamAssignments.compressions !== teamAssignments.airway
-    );
-
-    render(shell(
-      "РОЗПОДІЛ ОБОВ'ЯЗКІВ БРИГАДИ",
-      "Парамедик 1 працює з дефібрилятором. Парамедик 2 та ЕМТ розподіляють між собою компресії й дихальні шляхи.",
-      `
-        <div class="training-team-members">
-          ${TEAM_MEMBERS.map(member => `
-            <div class="training-team-member">
-              ${escapeHtml(member.label)}
-            </div>
-          `).join("")}
-        </div>
-
-        <div class="training-team-task-list">
-          ${tasks}
-        </div>
-
-        ${rolesAssigned
-          ? button("open-rhythm-assessment", "ОЦІНКА РИТМУ")
-          : `<p class="training-team-hint">
-               Призначте різних виконавців для компресій та дихальних шляхів.
-             </p>`}
-      `
-    ));
+    return result;
   }
 
-  function completeTeamTask(taskId) {
-    const task = TEAM_TASKS.find(item => item.id === taskId);
-
-    if (!task) return;
-
-    const assigned = task.fixed || teamAssignments[taskId];
-
-    if (!assigned) {
-      showHint("Спочатку призначте відповідального за цю дію.");
-      return;
+  function nextRhythm() {
+    if (rhythmDeckPosition >= rhythmDeck.length) {
+      rhythmDeck = shuffle(RHYTHMS);
+      rhythmDeckPosition = 0;
     }
 
-    if (completedTeamTasks.has(taskId)) return;
-
-    completedTeamTasks.add(taskId);
-
-    const member = TEAM_MEMBERS.find(item => item.id === assigned);
-    const responsible = member?.label || assigned;
-
-    if (taskId === "airway") {
-      oxygenConnected = true;
-
-      record("oxygen", true, {
-        responsible,
-        connectedBy: "airway-team-member"
-      });
-    }
-
-    record("team-task-completed", true, {
-      task: task.label,
-      responsible,
-      oxygenResponsible: taskId === "airway" ? responsible : undefined
-    });
-
-    renderAirway();
+    return { ...rhythmDeck[rhythmDeckPosition++] };
   }
 
-  function handleTeamAssignment(event) {
-    const select = event.target.closest("[data-team-assignment]");
-
-    if (!select || !container.contains(select)) return;
-
-    const taskId = select.dataset.teamAssignment;
-    const selectedMember = select.value;
-
-    if (completedTeamTasks.has(taskId)) return;
-
-    if (selectedMember && Object.entries(teamAssignments).some(([otherTask, member]) =>
-      otherTask !== taskId &&
-      member === selectedMember &&
-      ["compressions", "airway"].includes(otherTask)
-    )) {
-      showHint(
-        "Цей працівник уже призначений на іншу роль. Компресії та дихальні шляхи мають виконувати різні члени бригади."
-      );
-
-      select.value = teamAssignments[taskId] || "";
-      return;
-    }
-
-    teamAssignments[taskId] = selectedMember;
-    renderAirway();
-  }
+  // --------------------------------------------------
+  // ПОЧАТКОВИЙ ЕКРАН — ТІЛЬКИ ОДНА КНОПКА
+  // --------------------------------------------------
 
   function renderPowerPrompt() {
     stage = "waiting-device-power";
@@ -541,175 +334,106 @@ export function createTraining({
       "ОЦІНКА РИТМУ",
       "",
       `
-        <div class="training-arrest-alert">
-          <div class="training-arrest-alert-title">
-            УВІМКНІТЬ ДЕФІБРИЛЯТОР
-          </div>
+        <div class="training-rhythm-screen">
+          <button
+            type="button"
+            class="training-button training-button-rhythm"
+            data-training-action="request-rhythm-assessment">
+            <span class="training-rhythm-icon">⌁</span>
+            <span>ОЦІНИТИ РИТМ</span>
+          </button>
 
-          <p>
-            Увімкніть MEDIANA D500 для продовження оцінки ритму.
-          </p>
+          <div
+            class="training-rhythm-status"
+            aria-live="polite">
+            Спершу увімкніть дефібрилятор у ручний режим.
+          </div>
         </div>
       `
     ));
 
-    handleDeviceState(getDeviceState());
+    updateRhythmButton(getDeviceState());
   }
 
-  function handleDeviceState(state) {
+  function updateRhythmButton(state) {
+    const buttonElement = container.querySelector(
+      '[data-training-action="request-rhythm-assessment"]'
+    );
+
+    const statusElement = container.querySelector(
+      ".training-rhythm-status"
+    );
+
+    if (!buttonElement || !statusElement) return false;
+
+    const ready = Boolean(
+      state?.power && isManualMode(state)
+    );
+
+    buttonElement.classList.toggle(
+      "training-button-rhythm-ready",
+      ready
+    );
+
+    statusElement.textContent = ready
+      ? "Ручний режим активний. Можна оцінити ритм."
+      : "Спершу увімкніть дефібрилятор у ручний режим.";
+
+    return ready;
+  }
+
+  function handleDeviceState(state = getDeviceState()) {
     if (!active || stage !== "waiting-device-power") {
       return false;
     }
 
-    if (!state?.power) return false;
+    return updateRhythmButton(state);
+  }
+
+  function requestRhythmAssessment() {
+    const state = getDeviceState();
+
+    if (!state?.power || !isManualMode(state)) {
+      showHint(
+        "Спершу увімкніть дефібрилятор у ручний режим."
+      );
+
+      updateRhythmButton(state);
+      return false;
+    }
 
     beginRhythmAssessment();
     return true;
   }
 
-  function selectAirway(type) {
-    airwayType = type;
-    airwayCompleted = true;
-
-    record(type === "lma" ? "airway_lma" : "airway_igel", true);
-
-    renderAuscultation();
-  }
-
-  function renderAuscultation() {
-    stage = "auscultation";
-
-    const stomachDone = auscultation.stomach;
-    const leftDone = auscultation.left;
-    const rightDone = auscultation.right;
-
-    const lungsUnlocked = stomachDone;
-
-    render(shell(
-      "КОНТРОЛЬ ПОЛОЖЕННЯ ПОВІТРОВОДУ",
-      "Спочатку обов'язково вислухайте епігастрій. Після цього — обидві легені в будь-якій послідовності.",
-      `
-        <div class="training-auscultation-list">
-          <div class="training-auscultation-item">
-            <span>1. Шлунок (епігастрій)</span>
-            <strong>${stomachDone ? "Прослухано" : "Не прослухано"}</strong>
-            ${!stomachDone ? button("auscultate-stomach", "Прослухати шлунок") : ""}
-          </div>
-
-          <div class="training-auscultation-item">
-            <span>Ліва легеня</span>
-            <strong>${leftDone ? "Прослухано" : "Не прослухано"}</strong>
-            ${lungsUnlocked && !leftDone
-              ? button("auscultate-left", "Прослухати ліву легеню")
-              : ""}
-          </div>
-
-          <div class="training-auscultation-item">
-            <span>Права легеня</span>
-            <strong>${rightDone ? "Прослухано" : "Не прослухано"}</strong>
-            ${lungsUnlocked && !rightDone
-              ? button("auscultate-right", "Прослухати праву легеню")
-              : ""}
-          </div>
-        </div>
-
-        ${stomachDone && leftDone && rightDone
-          ? button("auscultation-complete", "Завершити перевірку")
-          : ""}
-      `
-    ));
-  }
-
-  function handleAuscultation(point) {
-    if (point !== "stomach" && !auscultation.stomach) {
-      record(`auscultate_${point}_wrong_order`, false);
-      showHint(HINTS.stomach);
-      return;
-    }
-
-    if (auscultation[point]) {
-      showHint("Цю ділянку вже прослухано. Повторне прослуховування не зараховується.");
-      return;
-    }
-
-    auscultation[point] = true;
-
-    const action = {
-      stomach: "auscultate_stomach",
-      left: "auscultate_left",
-      right: "auscultate_right"
-    }[point];
-
-    record(action, true);
-    renderAuscultation();
-  }
-
-  function completeAuscultation() {
-    if (!auscultation.stomach || !auscultation.left || !auscultation.right) {
-      showHint(HINTS.lungs);
-      return;
-    }
-
-    showSuccess("Перевірку всіх трьох ділянок виконано.");
-    renderOxygen();
-  }
-
-  function renderOxygen() {
-    stage = "oxygen";
-
-    render(shell(
-      "КИСНЕВА ПІДТРИМКА",
-      "Під'єднайте кисень із концентрацією 100%.",
-      `
-        <div class="training-instruction">
-          Забезпечте подачу кисню відповідно до обраного способу вентиляції.
-        </div>
-
-        ${oxygenConnected
-          ? `<p class="training-feedback training-feedback-success">
-               Кисень під'єднано.
-             </p>
-             ${button("continue-cpr", "Продовжити")}`
-          : button("connect-oxygen", "Приєднати 100% кисень")}
-      `
-    ));
-  }
-
-  function connectOxygen() {
-    if (oxygenConnected) return;
-
-    oxygenConnected = true;
-    record("oxygen", true);
-    renderOxygen();
-  }
-
-  function renderInitialCPR() {
-    stage = "initial-cpr";
-
-    render(shell(
-      "СЛР",
-      "Продовжуйте реанімаційні заходи.",
-      `
-        <div class="training-instruction">
-          Розпочніть компресії грудної клітки та вентиляцію відповідно до клінічного алгоритму.
-        </div>
-
-        ${button("start-rhythm-assessment", "Перейти до оцінки ритму")}
-      `
-    ));
-  }
+  // --------------------------------------------------
+  // ОЦІНКА ТА РОЗПІЗНАВАННЯ РИТМУ
+  // --------------------------------------------------
 
   function beginRhythmAssessment() {
+    if (!active) return;
+
     stage = "rhythm-assessment";
+
     currentRhythm = nextRhythm();
+
+    round += 1;
     targetEnergy = 150;
-    round = 1;
     roundStartedAt = now();
     roundActions = [];
 
+    currentEnergyConfirmed = false;
+    currentChargeCompleted = false;
+
+    gelApplied = false;
+    oxygenMovedAway = false;
+    finalSafetyConfirmed = false;
+
     onRhythmChange(currentRhythm.id);
 
-    firstRhythmAssessmentCompleted = true;
+    record("rhythm-displayed", true, {
+      rhythm: currentRhythm.id
+    });
 
     renderRhythm();
   }
@@ -717,16 +441,18 @@ export function createTraining({
   function renderRhythm() {
     stage = "rhythm";
 
-    const options = Object.entries(RHYTHM_ANSWER_LABELS).map(([key, label]) =>
-      button(`rhythm-answer-${key}`, label)
-    ).join("");
+    const options = Object.entries(RHYTHM_LABELS)
+      .map(([key, label]) =>
+        button(`rhythm-answer-${key}`, label)
+      )
+      .join("");
 
     render(shell(
-      `ОЦІНКА РИТМУ — ЦИКЛ ${round}`,
-      "Оцініть ЕКГ на екрані дефібрилятора та визначте ритм.",
+      `РОЗПІЗНАВАННЯ РИТМУ — ЦИКЛ ${round}`,
+      "Оцініть ЕКГ на екрані дефібрилятора.",
       `
         <div class="training-instruction">
-          Назва ритму не показується. Оберіть відповідь за ЕКГ.
+          Визначте ритм за ЕКГ та оберіть відповідь.
         </div>
 
         <div class="training-options">
@@ -737,13 +463,18 @@ export function createTraining({
   }
 
   function handleRhythmAnswer(category) {
-    if (!currentRhythm || category !== currentRhythm.category) {
+    if (!currentRhythm) return;
+
+    if (category !== currentRhythm.category) {
       record("rhythm-recognition", false, {
         selected: category,
-        expected: currentRhythm?.category || null
+        expected: currentRhythm.category
       });
 
-      showHint("Ритм визначено неправильно. Повторно оцініть ЕКГ. Поточний ритм не змінюється.");
+      showHint(
+        "Ритм визначено неправильно. Повторно оцініть ЕКГ. Поточний ритм не змінюється."
+      );
+
       return;
     }
 
@@ -757,79 +488,30 @@ export function createTraining({
   function confirmRhythmAssessment() {
     if (!currentRhythm) return;
 
-    if (currentRhythm.category === "vf") {
+    if (
+      currentRhythm.category === "vf" ||
+      currentRhythm.category === "vt"
+    ) {
       renderDefibPreparation();
       return;
     }
 
-    if (currentRhythm.category === "vt" || currentRhythm.category === "sinus") {
-      renderPulseAssessment();
-      return;
-    }
+    // Синусовий ритм та асистолія:
+    // пульс у цій версії тренажера завжди відсутній.
+    record("pulse-absent", true);
 
     renderCareActions();
   }
 
-  function renderPulseAssessment() {
-    stage = "pulse";
-
-    render(shell(
-      "ОЦІНКА ЦЕНТРАЛЬНОГО ПУЛЬСУ",
-      "Оберіть результат оцінки.",
-      `
-        <div class="training-options">
-          ${button("pulse-absent", "Пульс відсутній")}
-          ${button("pulse-present", "Пульс наявний")}
-        </div>
-      `
-    ));
-  }
-
-  function handlePulse(status) {
-    pulseAssessment = status;
-
-    if (currentRhythm.category === "vt") {
-      if (status === "absent") {
-        record("pulse-absent", true);
-        renderDefibPreparation();
-      } else {
-        record("pulse-present", true, { shockIndicated: false });
-        stage = "vt-with-pulse";
-
-        render(shell(
-          "ПУЛЬС НАЯВНИЙ",
-          "Розряд у цьому сценарії не виконується.",
-          `
-            <p>
-              Не виконуйте дефібриляцію як при зупинці кровообігу.
-              Подальша тактика потребує окремого алгоритму тахікардії з пульсом.
-            </p>
-
-            ${button("complete-no-shock", "Завершити оцінку без розряду")}
-          `
-        ));
-      }
-
-      return;
-    }
-
-    if (currentRhythm.category === "sinus") {
-      if (status === "present") {
-        record("pulse-present", true);
-        renderCareActions();
-      } else {
-        record("pulse-absent", false);
-        showHint("Організований ритм потребує перевірки центрального пульсу. Повторно оцініть пульс.");
-      }
-    }
-  }
+  // --------------------------------------------------
+  // НЕШОКОВА ГІЛКА
+  // --------------------------------------------------
 
   function requiresAdrenalineNow() {
-    if (currentRhythm.category === "sinus") {
-      return round === 1;
-    }
-
-    if (currentRhythm.category !== "asystole") {
+    if (
+      currentRhythm?.category !== "sinus" &&
+      currentRhythm?.category !== "asystole"
+    ) {
       return false;
     }
 
@@ -846,48 +528,38 @@ export function createTraining({
     const needsAdrenaline = requiresAdrenalineNow();
 
     render(shell(
-      "НЕОБХІДНІ ДІЇ",
-      "Виконайте всі дії, передбачені поточним сценарієм.",
+      "НЕШОКОВА ТАКТИКА",
+      currentRhythm?.category === "sinus"
+        ? "Організований ритм без пульсу — PEA."
+        : "Асистолія.",
       `
-        <div class="training-care-list">
+        <div class="training-instruction">
+          Пульс відсутній. Дефібриляція не показана.
+          Продовжуйте СЛР протягом 2 хвилин,
+          забезпечте доступ та шукайте оборотні причини.
+        </div>
+
+        <div class="training-action-list">
           <div>
             <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
-            <p>
-              Відповідальний: Парамедик 1 ·
-              ${ivEstablished ? "Виконано" : "Не виконано"}
-            </p>
-
+            <p>${ivEstablished ? "Виконано" : "Не виконано"}</p>
             ${!ivEstablished
-              ? button("establish-iv", "Забезпечити в/в доступ")
+              ? button("establish-iv", "ПІДТВЕРДИТИ ДОСТУП")
               : ""}
           </div>
 
-          ${needsAdrenaline ? `
-            <div>
-              <strong>Адреналін 1 мг</strong>
-              <p>
-                ${roundActions.some(item => item.action === "adrenaline")
-                  ? "Виконано"
-                  : "Потрібно виконати"}
-              </p>
-
-              ${ivEstablished &&
-                !roundActions.some(item => item.action === "adrenaline")
-                ? button("give-adrenaline", "Ввести адреналін 1 мг за показаннями")
-                : ""}
-            </div>
-          ` : ""}
+          <div>
+            <strong>Адреналін 1 мг</strong>
+            <p>${needsAdrenaline
+              ? "Показане введення за алгоритмом."
+              : "Наступне введення — відповідно до інтервалу алгоритму."}</p>
+            ${needsAdrenaline
+              ? button("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
+              : ""}
+          </div>
         </div>
 
-        ${ivEstablished && !needsAdrenaline
-          ? button("complete-care", "Завершити етап")
-          : ""}
-
-        ${ivEstablished &&
-          needsAdrenaline &&
-          roundActions.some(item => item.action === "adrenaline")
-          ? button("complete-care", "Завершити етап")
-          : ""}
+        ${button("complete-care", "ЗАВЕРШИТИ ЦИКЛ СЛР")}
       `
     ));
   }
@@ -896,155 +568,105 @@ export function createTraining({
     if (ivEstablished) return;
 
     ivEstablished = true;
-
-    record("iv", true, {
-      responsible: "Парамедик 1"
-    });
-
+    record("iv", true);
+    showSuccess("Доступ підтверджено.");
     renderCareActions();
   }
 
   function giveAdrenaline() {
-    if (!ivEstablished) {
-      showHint("Спочатку забезпечте внутрішньовенний доступ.");
+    if (!requiresAdrenalineNow()) {
+      showHint("Час наступного введення ще не настав.");
       return;
     }
 
-    if (!requiresAdrenalineNow()) {
-      showHint("На цьому етапі введення адреналіну не передбачене погодженим сценарієм.");
+    if (!ivEstablished) {
+      showHint("Спочатку забезпечте внутрішньовенний або внутрішньокістковий доступ.");
       return;
     }
 
     lastAdrenalineAt = now();
+    record("adrenaline", true, { dose: "1 mg" });
 
-    record("adrenaline", true, {
-      dose: "1 мг",
-      responsible: "Парамедик 1"
-    });
-
+    showSuccess("Введення адреналіну 1 мг зафіксовано.");
     renderCareActions();
   }
 
   function completeCare() {
-    if (!ivEstablished) {
-      showHint(HINTS.iv);
-      return;
-    }
-
-    if (
-      requiresAdrenalineNow() &&
-      !roundActions.some(item => item.action === "adrenaline")
-    ) {
-      showHint(HINTS.adrenaline);
-      return;
-    }
-
     completeRound();
   }
+
+  // --------------------------------------------------
+  // ШОКОВА ГІЛКА
+  // --------------------------------------------------
 
   function renderDefibPreparation() {
     stage = "defib-preparation";
 
     render(shell(
       "ПІДГОТОВКА ДО ДЕФІБРИЛЯЦІЇ",
-      "Підготуйте ручні електроди та забезпечте безпеку перед розрядом.",
+      "Шоковий ритм. Підготуйте пристрій до розряду.",
       `
-        <div class="training-preparation-list">
-          <div>
-            <strong>Контактний гель</strong>
-            <p>${gelApplied ? "Нанесено" : "Не нанесено"}</p>
-
-            ${!gelApplied
-              ? button("apply-gel", "Нанести гель на електроди")
-              : ""}
-          </div>
-
-          <div>
-            <strong>Відведення кисню</strong>
-            <p>${oxygenMovedAway ? "Підтверджено" : "Не підтверджено"}</p>
-
-            ${!oxygenMovedAway
-              ? button("confirm-oxygen-safety", "Відвести кисень від грудної клітки")
-              : ""}
-          </div>
-
-          <div>
-            <strong>Безпека персоналу</strong>
-            <p>${safetyChecked ? "Перевірено" : "Не перевірено"}</p>
-
-            ${!safetyChecked
-              ? button("confirm-safety", "Перевірити безпеку")
-              : ""}
-          </div>
+        <div class="training-instruction">
+          Перевірте контакт електродів, кисень та безпеку.
+          Виберіть енергію відповідно до налаштувань тренажера.
         </div>
 
-        ${gelApplied && oxygenMovedAway && safetyChecked
-          ? button("continue-energy", "Перейти до вибору енергії")
-          : ""}
+        <div class="training-action-list">
+          ${button("apply-gel", "ПІДТВЕРДИТИ КОНТАКТ ЕЛЕКТРОДІВ")}
+          ${button("move-oxygen", "ВІДВЕСТИ КИСЕНЬ")}
+          ${button("confirm-safety", "ПІДТВЕРДИТИ БЕЗПЕКУ")}
+          ${button("continue-energy", "ПЕРЕЙТИ ДО ВИБОРУ ЕНЕРГІЇ")}
+        </div>
       `
     ));
   }
 
   function applyGel() {
-    if (gelApplied) return;
-
     gelApplied = true;
     record("gel", true);
-    renderDefibPreparation();
+    showSuccess("Контакт електродів підтверджено.");
   }
 
-  function confirmOxygenSafety() {
-    if (!oxygenConnected) {
-      record("oxygen-away-before-connection", false);
-      showHint("Спочатку під’єднайте 100% кисень на етапі кисневої підтримки.");
-      return;
-    }
-
+  function moveOxygen() {
     oxygenMovedAway = true;
     record("oxygen_away", true);
-    renderDefibPreparation();
+    showSuccess("Кисень відведено від грудної клітки.");
   }
 
   function confirmSafety() {
-    safetyChecked = true;
-    record("safety", true);
-    renderDefibPreparation();
-  }
-
-  function continueEnergy() {
     if (!gelApplied) {
-      showHint(HINTS.gel);
+      showHint("Спочатку перевірте контакт електродів.");
       return;
     }
 
     if (!oxygenMovedAway) {
-      showHint("Перед розрядом необхідно окремо відвести кисень від грудної клітки.");
+      showHint("Спочатку відведіть кисень від грудної клітки.");
       return;
     }
 
-    if (!safetyChecked) {
-      showHint(HINTS.safety);
+    finalSafetyConfirmed = true;
+    record("safety", true);
+    showSuccess("Безпеку перед розрядом підтверджено.");
+  }
+
+  function continueEnergy() {
+    if (!gelApplied || !oxygenMovedAway || !finalSafetyConfirmed) {
+      showHint("Спершу виконайте всі перевірки безпеки.");
       return;
     }
 
     stage = "energy";
-    currentEnergyConfirmed = false;
-    currentChargeCompleted = false;
 
     render(shell(
       "ВИБІР ЕНЕРГІЇ",
-      `Потрібна енергія: ${targetEnergy} Дж.`,
+      `Цільова енергія: ${targetEnergy} Дж.`,
       `
-        <div class="training-energy-target">
-          Цільове значення: <strong>${targetEnergy} Дж</strong>
+        <div class="training-instruction">
+          Виберіть енергію на дефібриляторі та підтвердіть її.
         </div>
 
-        <p>
-          Виберіть і підтвердіть потрібну енергію на самому дефібриляторі.
-          Після підтвердження модуль автоматично перевірить значення.
-        </p>
-
-        ${button("open-energy-selection", "Відкрити вибір енергії на пристрої")}
+        ${button("open-energy-selection", "ВІДКРИТИ ВИБІР ЕНЕРГІЇ")}
+        ${button("confirm-current-energy", "ПІДТВЕРДИТИ ЕНЕРГІЮ")}
       `
     ));
 
@@ -1055,310 +677,128 @@ export function createTraining({
   }
 
   function confirmEnergy(value) {
-    const selected = Number(value ?? getSelectedEnergy());
+    const energy = Number(value?.energy ?? value);
 
-    if (selected !== targetEnergy) {
+    if (!Number.isFinite(energy)) {
+      showHint("Не вдалося визначити вибрану енергію.");
+      return false;
+    }
+
+    if (energy !== targetEnergy) {
       record("wrong-energy", false, {
-        selectedEnergy: selected,
-        targetEnergy
+        selected: energy,
+        expected: targetEnergy
       });
 
-      showHint(`Для цього розряду потрібно вибрати ${targetEnergy} Дж.`);
+      showHint(`Потрібно вибрати ${targetEnergy} Дж.`);
       return false;
     }
 
     currentEnergyConfirmed = true;
+    record("energy-confirmed", true, { energy });
 
-    record("energy-confirmed", true, {
-      energy: selected
-    });
-
-    onDeviceAction("energy-confirmed", {
-      energy: selected,
-      round
-    });
-
-    stage = "charging";
-
-    render(shell(
-      "ЗАРЯДЖАННЯ",
-      `Підтверджено ${targetEnergy} Дж.`,
-      `
-        <p>
-          Виконайте заряджання за допомогою органів керування MEDIANA D500.
-        </p>
-
-        ${button("start-charge", "Зарядити дефібрилятор")}
-      `
-    ));
-
+    showSuccess(`Енергію ${energy} Дж підтверджено.`);
     return true;
   }
 
   function startCharge() {
     if (!currentEnergyConfirmed) {
-      showHint(HINTS.energy);
-      return;
+      showHint("Спочатку підтвердіть вибрану енергію.");
+      return false;
     }
 
+    stage = "charging";
     onDeviceAction("start-charge", {
       energy: targetEnergy,
       round
     });
 
-    showSuccess("Команду заряджання передано пристрою.");
+    return true;
   }
 
   function chargeCompleted() {
+    if (stage !== "charging") return;
+
     currentChargeCompleted = true;
-
-    // Після заряджання попереднє підтвердження безпеки вже не чинне.
-    // Потрібна окрема фінальна перевірка безпосередньо перед розрядом.
-    safetyChecked = false;
-    finalSafetyConfirmed = false;
-
-    record("charge-completed", true, {
-      energy: targetEnergy
-    });
+    record("charge-completed", true);
 
     stage = "ready-to-shock";
 
     render(shell(
-      "ДЕФІБРИЛЯТОР ЗАРЯДЖЕНИЙ",
-      `${targetEnergy} Дж.`,
+      "ЗАРЯДЖАННЯ ЗАВЕРШЕНО",
+      "",
       `
-        <p>
-          Перед розрядом ще раз переконайтеся, що ніхто не торкається
-          пацієнта, ліжка чи під’єднаного обладнання, а кисень відведено
-          від грудної клітки.
-        </p>
+        <div class="training-instruction">
+          Заряд готовий. Переконайтеся, що ніхто не торкається пацієнта.
+        </div>
 
-        ${button(
-          "final-safety-check",
-          "Повторно перевірити безпеку й виконати розряд"
-        )}
+        ${button("final-safety-check", "ПЕРЕВІРИТИ БЕЗПЕКУ ТА ВИКОНАТИ РОЗРЯД")}
       `
     ));
   }
 
   function performShock() {
-    if (!currentEnergyConfirmed || !currentChargeCompleted) {
-      showHint("Спочатку виберіть енергію та дочекайтеся фактичного завершення заряджання на MEDIANA D500.");
+    if (!canShock()) {
+      showHint("Розряд зараз недоступний. Перевірте готовність пристрою та безпеку.");
       return;
     }
-
-    if (!gelApplied) {
-      showHint(HINTS.gel);
-      return;
-    }
-
-    if (!oxygenMovedAway) {
-      showHint("Перед розрядом відведіть кисень від грудної клітки.");
-      return;
-    }
-
-    // Натискання цієї кнопки означає окреме фінальне підтвердження
-    // користувачем: персонал відійшов, пацієнт/ліжко/обладнання вільні.
-    safetyChecked = true;
-    finalSafetyConfirmed = true;
-
-    record("safety-final", true, {
-      staffClear: true,
-      patientClear: true,
-      bedClear: true,
-      equipmentClear: true
-    });
 
     onDeviceAction("perform-shock", {
       energy: targetEnergy,
       round
     });
+
+    showHint("Виконайте розряд фізичною кнопкою SHOCK на MEDIANA D500.");
   }
 
   function shockCompleted() {
-    shockCount++;
+    if (!canShock()) return;
 
+    shockCount += 1;
     record("shock-completed", true, {
       energy: targetEnergy,
-      shockNumber: shockCount
+      shockCount
     });
-
-    // Підготовчі дії мають повторюватися перед кожним наступним розрядом.
-    gelApplied = false;
-    oxygenMovedAway = false;
-    safetyChecked = false;
-    currentEnergyConfirmed = false;
-    currentChargeCompleted = false;
-    finalSafetyConfirmed = false;
 
     completeRound();
   }
 
+  // --------------------------------------------------
+  // ЗАВЕРШЕННЯ ТА ПОВТОРНА ОЦІНКА
+  // --------------------------------------------------
+
   function completeRound() {
-    stage = "round-complete";
-
-    const elapsed = Math.max(0, now() - roundStartedAt);
-
     completedRounds.push({
       round,
-      rhythm: currentRhythm?.category || null,
-      rhythmId: currentRhythm?.id || null,
-      startedAt: roundStartedAt,
-      completedAt: now(),
-      elapsed,
-      actions: [...roundActions]
+      rhythm: currentRhythm?.category,
+      rhythmLabel: RHYTHM_LABELS[currentRhythm?.category],
+      actions: [...roundActions],
+      duration: Math.max(0, now() - roundStartedAt),
+      shockCount
     });
 
+    stage = "round-completed";
+
     render(shell(
-      `ЦИКЛ ${round} ЗАВЕРШЕНО`,
-      "Продовжуйте СЛР до наступної оцінки ритму.",
+      "ЦИКЛ ЗАВЕРШЕНО",
+      `Ритм: ${RHYTHM_LABELS[currentRhythm?.category] || "невідомий"}.`,
       `
-        <div class="training-cycle-time">
-          Час від початку циклу:
-          <strong>${formatTime(elapsed)}</strong>
+        <div class="training-instruction">
+          Цикл СЛР завершено. Переходьте до повторної оцінки ритму.
         </div>
 
-        <div class="training-options">
-          ${button("reassess-rhythm", "Повторна оцінка ритму")}
-          ${button("show-report", "Завершити тренінг і сформувати звіт")}
-        </div>
+        ${button("reassess-rhythm", "ПОВТОРНО ОЦІНИТИ РИТМ")}
       `
     ));
   }
 
   function reassess() {
-    const elapsed = Math.max(0, now() - roundStartedAt);
-
-    let timing = "on-time";
-
-    if (elapsed < 120) timing = "early";
-    if (elapsed > 120) timing = "late";
-
-    record("rhythm-reassessment", true, {
-      elapsed,
-      target: 120,
-      timing
-    });
-
-    round++;
-
-    targetEnergy = 200;
-    currentRhythm = nextRhythm();
-
-    pulseAssessment = null;
-    roundStartedAt = now();
-    roundActions = [];
-
-    currentEnergyConfirmed = false;
-    currentChargeCompleted = false;
-    finalSafetyConfirmed = false;
-    safetyChecked = false;
-    gelApplied = false;
-    oxygenMovedAway = false;
-
-    onRhythmChange(currentRhythm.id);
-
-    renderRhythm();
+    beginRhythmAssessment();
   }
 
-  function showReport() {
-    active = false;
-    stage = "report";
-
-    const correctCount = actions.filter(item => item.correct).length;
-    const errorCount = errors.length;
-
-    const rows = actions.map(item => `
-      <tr>
-        <td>${formatTime(item.time)}</td>
-        <td>${escapeHtml(item.label)}</td>
-        <td>
-          ${item.correct
-            ? "Правильно"
-            : `Помилка${item.corrected ? " — виправлено" : ""}`}
-        </td>
-        <td>
-          ${escapeHtml(
-            Object.entries(item.details || {})
-              .map(([key, value]) => `${key}: ${value}`)
-              .join("; ")
-          )}
-        </td>
-      </tr>
-    `).join("");
-
-    const roundRows = completedRounds.map(item => `
-      <tr>
-        <td>${item.round}</td>
-        <td>${formatTime(item.startedAt)}</td>
-        <td>${formatTime(item.completedAt)}</td>
-        <td>${formatTime(item.elapsed)}</td>
-      </tr>
-    `).join("");
-
-    render(shell(
-      "ЗВІТ ЗА РЕЗУЛЬТАТАМИ ТРЕНІНГУ",
-      "Підсумок дій та часових показників.",
-      `
-        <div class="training-report-summary">
-          <div>
-            <strong>${correctCount}</strong>
-            <span>Зафіксованих правильних дій</span>
-          </div>
-
-          <div>
-            <strong>${errorCount}</strong>
-            <span>Помилок</span>
-          </div>
-
-          <div>
-            <strong>${shockCount}</strong>
-            <span>Виконаних розрядів</span>
-          </div>
-        </div>
-
-        <h3>Часові показники циклів</h3>
-
-        <div class="training-table-wrap">
-          <table class="training-table">
-            <thead>
-              <tr>
-                <th>Цикл</th>
-                <th>Початок</th>
-                <th>Завершення</th>
-                <th>Тривалість</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              ${roundRows || "<tr><td colspan='4'>Цикли не завершені</td></tr>"}
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Хронологія дій</h3>
-
-        <div class="training-table-wrap">
-          <table class="training-table">
-            <thead>
-              <tr>
-                <th>Час</th>
-                <th>Дія</th>
-                <th>Результат</th>
-                <th>Деталі / виправлення</th>
-              </tr>
-            </thead>
-
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-
-        ${button("close-training", "Завершити тренінг")}
-      `
-    ));
-
-    onTrainingComplete(getReport());
-  }
+  // --------------------------------------------------
+  // ЗВІТ
+  // --------------------------------------------------
 
   function getReport() {
     return {
@@ -1372,6 +812,33 @@ export function createTraining({
       errorCount: errors.length
     };
   }
+
+  function showReport() {
+    stage = "report";
+
+    const report = getReport();
+
+    render(shell(
+      "ЗВІТ ТРЕНУВАННЯ",
+      "",
+      `
+        <div class="training-instruction">
+          Завершено циклів: ${report.rounds.length}<br>
+          Виконано розрядів: ${report.shockCount}<br>
+          Правильних дій: ${report.correctCount}<br>
+          Помилок: ${report.errorCount}
+        </div>
+
+        ${button("close-training", "ЗАВЕРШИТИ")}
+      `
+    ));
+
+    onTrainingComplete(report);
+  }
+
+  // --------------------------------------------------
+  // ПОДІЇ ВІД ПРИСТРОЮ
+  // --------------------------------------------------
 
   function handleDeviceAction(action, value) {
     if (!active) return false;
@@ -1393,6 +860,10 @@ export function createTraining({
     }
   }
 
+  // --------------------------------------------------
+  // ОБРОБКА КНОПОК
+  // --------------------------------------------------
+
   function handleClick(event) {
     const control = event.target.closest("[data-training-action]");
 
@@ -1401,88 +872,8 @@ export function createTraining({
     const action = control.dataset.trainingAction;
 
     switch (action) {
-      case "first-answer":
-        handleFirstAnswer(Number(control.dataset.answer));
-        break;
-
-      case "continue-airway":
-        renderAirway();
-        break;
-
-      case "confirm-arrest":
-        record("confirm-arrest", true);
-        teamAssignments = {};
-        completedTeamTasks = new Set();
-        renderAirway();
-        break;
-
-      case "complete-team-task":
-        completeTeamTask(control.dataset.taskId);
-        break;
-
-      case "open-rhythm-assessment":
-        record("rhythm-assessment-requested", true);
-        renderPowerPrompt();
-        break;
-
-      case "emt-airway":
-        record("emt-airway", true);
-        showTeamStatus(
-          "emtStatus",
-          "Орофарингеальний повітровід встановлено"
-        );
-        break;
-
-      case "emt-ventilation":
-        record("emt-ventilation", true);
-        showTeamStatus(
-          "emtStatus",
-          "Вентиляцію повітряним мішком розпочато"
-        );
-        break;
-
-      case "paramedic-compressions":
-        record("paramedic-compressions", true);
-        showTeamStatus(
-          "paramedicStatus",
-          "Компресії грудної клітки розпочато"
-        );
-        break;
-
-      case "airway-lma":
-        selectAirway("lma");
-        break;
-
-      case "airway-igel":
-        selectAirway("igel");
-        break;
-
-      case "auscultate-stomach":
-        handleAuscultation("stomach");
-        break;
-
-      case "auscultate-left":
-        handleAuscultation("left");
-        break;
-
-      case "auscultate-right":
-        handleAuscultation("right");
-        break;
-
-      case "auscultation-complete":
-        completeAuscultation();
-        break;
-
-      case "connect-oxygen":
-        connectOxygen();
-        break;
-
-      case "continue-cpr":
-        renderInitialCPR();
-        break;
-
-      case "start-rhythm-assessment":
-        beginRhythmAssessment();
+      case "request-rhythm-assessment":
+        requestRhythmAssessment();
         break;
 
       case "rhythm-answer-vf":
@@ -1501,14 +892,6 @@ export function createTraining({
         handleRhythmAnswer("asystole");
         break;
 
-      case "pulse-absent":
-        handlePulse("absent");
-        break;
-
-      case "pulse-present":
-        handlePulse("present");
-        break;
-
       case "establish-iv":
         establishIV();
         break;
@@ -1521,16 +904,12 @@ export function createTraining({
         completeCare();
         break;
 
-      case "complete-no-shock":
-        completeRound();
-        break;
-
       case "apply-gel":
         applyGel();
         break;
 
-      case "confirm-oxygen-safety":
-        confirmOxygenSafety();
+      case "move-oxygen":
+        moveOxygen();
         break;
 
       case "confirm-safety":
@@ -1548,6 +927,10 @@ export function createTraining({
             round
           });
         }
+        break;
+
+      case "confirm-current-energy":
+        confirmEnergy(getSelectedEnergy());
         break;
 
       case "start-charge":
@@ -1572,59 +955,48 @@ export function createTraining({
     }
   }
 
+  // --------------------------------------------------
+  // КОНТРОЛЬ СТАНУ ПРИСТРОЮ
+  // --------------------------------------------------
+
   function start(options = {}) {
     if (active) return;
 
     active = true;
-    stage = "first-assessment";
+    stage = "waiting-device-power";
 
     scenario = options.scenario ?? getScenario();
+
+    currentRhythm = null;
+    rhythmDeck = shuffle(RHYTHMS);
+    rhythmDeckPosition = 0;
 
     round = 0;
     targetEnergy = 150;
 
-    airwayType = null;
-
-    auscultation = {
-      stomach: false,
-      left: false,
-      right: false
-    };
-
-    oxygenConnected = false;
-    oxygenMovedAway = false;
-    gelApplied = false;
-    safetyChecked = false;
-    ivEstablished = false;
-    lastAdrenalineAt = null;
-
-    pulseAssessment = null;
-    rhythmDeck = shuffle(RHYTHMS);
-    rhythmDeckPosition = 0;
-
     actions = [];
     errors = [];
-    roundActions = [];
     completedRounds = [];
+    roundActions = [];
 
     shockCount = 0;
-    currentRhythm = null;
-
-    firstAssessmentCompleted = false;
-    airwayCompleted = false;
-    firstRhythmAssessmentCompleted = false;
 
     currentEnergyConfirmed = false;
     currentChargeCompleted = false;
+
+    gelApplied = false;
+    oxygenMovedAway = false;
     finalSafetyConfirmed = false;
 
-    teamAssignments = {};
-    completedTeamTasks = new Set();
+    ivEstablished = false;
+    lastAdrenalineAt = null;
+
+    ensureStyles();
 
     container.addEventListener("click", handleClick);
-    container.addEventListener("change", handleTeamAssignment);
 
-    renderFirstQuestion();
+    // Одразу показуємо кнопку. Жодних проміжних екранів.
+    renderPowerPrompt();
   }
 
   function stop() {
@@ -1632,7 +1004,6 @@ export function createTraining({
     stage = "idle";
 
     container.removeEventListener("click", handleClick);
-    container.removeEventListener("change", handleTeamAssignment);
 
     if (ecgRhythms?.stop) {
       ecgRhythms.stop();
@@ -1680,25 +1051,29 @@ export function createTraining({
   return {
     start,
     stop,
+
     handleDeviceAction,
     handleDeviceState,
+
     isActive,
     getStage,
     getRhythmCategory,
     getTargetEnergy,
+
     canSelectEnergy,
     canCharge,
     canShock,
+
     getReport,
 
     getOxygenState: () => ({
-      connected: oxygenConnected,
+      connected: false,
       movedAway: oxygenMovedAway
     }),
 
     getSafetyState: () => ({
       gelApplied,
-      safetyChecked
+      safetyChecked: finalSafetyConfirmed
     })
   };
 }
