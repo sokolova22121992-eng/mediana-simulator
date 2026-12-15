@@ -328,6 +328,7 @@ export function createTraining({
   // --------------------------------------------------
 
  
+
 function renderPowerPrompt() {
   stage = "waiting-device-power";
 
@@ -335,16 +336,39 @@ function renderPowerPrompt() {
     "ОЦІНКА РИТМУ",
     "",
     `
-      <div class="training-rhythm-screen">
+      <div
+        class="training-rhythm-screen"
+        style="
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          gap:14px;
+          padding:12px 0;
+        ">
+
         <button
           type="button"
           class="training-button training-button-rhythm"
-          data-training-action="request-rhythm-assessment">
+          data-training-action="request-rhythm-assessment"
+          style="
+            width:min(100%, 360px);
+            min-height:62px;
+            padding:12px 22px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:15px;
+            border-radius:12px;
+            font-size:17px;
+          ">
 
           <svg
-            class="training-rhythm-icon"
+            width="22"
+            height="28"
             viewBox="0 0 32 40"
-            aria-hidden="true">
+            aria-hidden="true"
+            style="width:22px;height:28px;flex:none;">
+
             <path
               d="M19 2 L6 22 H15 L12 38 L27 15 H18 Z"
               fill="none"
@@ -354,14 +378,20 @@ function renderPowerPrompt() {
               stroke-linejoin="round"/>
           </svg>
 
-          <span class="training-rhythm-button-text">
+          <span style="white-space:nowrap;">
             ОЦІНИТИ РИТМ
           </span>
         </button>
 
         <div
           class="training-rhythm-status"
-          aria-live="polite">
+          aria-live="polite"
+          style="
+            max-width:360px;
+            font-size:13px;
+            text-align:center;
+            line-height:1.4;
+          ">
           Спершу увімкніть дефібрилятор у ручний режим.
         </div>
       </div>
