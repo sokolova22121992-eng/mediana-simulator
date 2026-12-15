@@ -2039,24 +2039,19 @@ const startShiftBtn =
   document.getElementById("startShiftBtn");
 
 startShiftBtn.addEventListener("click", () => {
-
-  // Закриваємо стартову сторінку
   welcomeScreen.hidden = true;
 
-  // Відкриваємо дефібрилятор
   simulator.classList.add("active");
   simulator.classList.add("training-mode");
 
-  // Вимикаємо режим редагування зон
   setEditing(false);
-
-  // Вимикаємо редактор екрана після розряду
   completedScreen.setEditorEnabled(false);
 
-  // Повідомлення користувачу
-  testResult.textContent =
-    "Увімкніть дефібрилятор у ручний режим.";
+  // Отримуємо сценарій поточного виклику
+  activeScenario = getNextScenario();
 
+  // Запускаємо клінічний тренінг
+  training.start();
 });
 </script>
 
