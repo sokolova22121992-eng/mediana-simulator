@@ -351,8 +351,11 @@ function renderPowerPrompt() {
           class="training-button training-button-rhythm"
           data-training-action="request-rhythm-assessment"
           style="
-            width:min(100%, 360px);
-            min-height:62px;
+           width:360px !important;
+max-width:100% !important;
+min-width:0 !important;
+height:62px !important;
+min-height:62px !important;
             padding:12px 22px;
             display:flex;
             align-items:center;
@@ -360,6 +363,7 @@ function renderPowerPrompt() {
             gap:15px;
             border-radius:12px;
             font-size:17px;
+            white-space:nowrap;
           ">
 
           <svg
@@ -367,7 +371,7 @@ function renderPowerPrompt() {
             height="28"
             viewBox="0 0 32 40"
             aria-hidden="true"
-            style="width:22px;height:28px;flex:none;">
+            style="width:22px !important;height:28px !important;min-width:22px;max-width:22px;min-height:28px;max-height:28px;flex:0 0 22px;"
 
             <path
               d="M19 2 L6 22 H15 L12 38 L27 15 H18 Z"
