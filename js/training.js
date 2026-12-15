@@ -535,23 +535,66 @@ min-height:62px !important;
     confirmRhythmAssessment();
   }
 
-  function confirmRhythmAssessment() {
-    if (!currentRhythm) return;
+  
+function confirmRhythmAssessment() {
+  if (!currentRhythm) return;
 
-    if (
-      currentRhythm.category === "vf" ||
-      currentRhythm.category === "vt"
-    ) {
-      renderDefibPreparation();
-      return;
-    }
-
-    // Синусовий ритм та асистолія:
-    // пульс у цій версії тренажера завжди відсутній.
-    record("pulse-absent", true);
-
-    renderCareActions();
+  // Фібриляція шлуночків:
+  // одразу переходимо до питання про наступний крок.
+  if (currentRhythm.category === "vf") {
+    renderDefibRhythmQuestion();
+    return;
   }
+
+  // Шлуночкова тахікардія:
+  // спочатку оцінюємо центральний пульс.
+  if (currentRhythm.category === "vt") {
+    renderPulseAssessment();
+    return;
+  }
+
+  // Синусовий ритм та асистолія:
+  // у цій версії тренажера пульс відсутній.
+  record("pulse-absent", true);
+
+  renderCareActions();
+}
+function renderDefibRhythmQuestion() {
+  stage = "defib-rhythm-question";
+
+  render(shell(
+    "ДЕФІБРИЛЯЦІЙНИЙ РИТМ",
+    "Який наступний крок?",
+    `
+      <div class="training-options">
+        ${button("defib-answer-shock", "ПРОВЕСТИ ДЕФІБРИЛЯЦІЮ")}
+        ${button("defib-answer-pulse", "ПЕРЕВІРИТИ ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ")}
+        ${button("defib-answer-adrenaline", "ВВЕСТИ АДРЕНАЛІН")}
+        ${button("defib-answer-amiodarone", "ВВЕСТИ АМІОДАРОН")}
+      </div>
+    `
+  ));
+}
+
+function handleDefibRhythmAnswer(answer) {
+  if (answer !== "shock") {
+    record("defib-next-step", false, {
+      selected: answer,
+      expected: "shock"
+    });
+
+    showHint(
+      "Неправильно. При ФШ або ШТ без пульсу наступний крок — дефібриляція."
+    );
+    return;
+  }
+
+  record("defib-next-step", true, {
+    selected: "shock"
+  });
+
+  renderDefibPreparation();
+}
 
   // --------------------------------------------------
   // НЕШОКОВА ГІЛКА
@@ -572,47 +615,85 @@ min-height:62px !important;
     return now() - lastAdrenalineAt >= 240;
   }
 
-  function renderCareActions() {
-    stage = "care";
+ 
+function renderCareActions() {
+  stage = "care";
 
-    const needsAdrenaline = requiresAdrenalineNow();
+  const needsAdrenaline = requiresAdrenalineNow();
 
-    render(shell(
-      "НЕШОКОВА ТАКТИКА",
-      currentRhythm?.category === "sinus"
-        ? "Організований ритм без пульсу — PEA."
-        : "Асистолія.",
-      `
-        <div class="training-instruction">
-          Пульс відсутній. Дефібриляція не показана.
-          Продовжуйте СЛР протягом 2 хвилин,
-          забезпечте доступ та шукайте оборотні причини.
-        </div>
+  const elapsed = Math.max(0, now() - roundStartedAt);
+  const remainingMs = Math.max(0, 120000 - elapsed);
+  const twoMinutesPassed = remainingMs === 0;
 
-        <div class="training-action-list">
-          <div>
-            <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
-            <p>${ivEstablished ? "Виконано" : "Не виконано"}</p>
-            ${!ivEstablished
-              ? button("establish-iv", "ПІДТВЕРДИТИ ДОСТУП")
-              : ""}
-          </div>
+  const compactButton = (action, label) =>
+    button(action, label).replace(
+      '<button',
+      '<button style="min-height:42px;padding:8px 12px;font-size:14px;margin:3px 0;"'
+    );
 
-          <div>
-            <strong>Адреналін 1 мг</strong>
-            <p>${needsAdrenaline
-              ? "Показане введення за алгоритмом."
-              : "Наступне введення — відповідно до інтервалу алгоритму."}</p>
-            ${needsAdrenaline
-              ? button("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
-              : ""}
-          </div>
-        </div>
-
-        ${button("complete-care", "ЗАВЕРШИТИ ЦИКЛ СЛР")}
-      `
-    ));
+  if (remainingMs > 0) {
+    setTimeout(() => {
+      if (stage === "care") {
+        renderCareActions();
+      }
+    }, remainingMs);
   }
+
+  render(shell(
+    "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ",
+    currentRhythm?.category === "sinus"
+      ? "Організований ритм без пульсу — БЕА."
+      : "Асистолія.",
+    `
+      <div
+        class="training-instruction"
+        style="padding:10px 12px;font-size:14px;line-height:1.35;margin-bottom:8px;">
+        Пульс відсутній. Дефібриляція не показана.
+        Продовжуйте СЛР протягом 2 хвилин,
+        забезпечте доступ та шукайте оборотні причини.
+      </div>
+
+      <div
+        class="training-action-list"
+        style="display:flex;flex-direction:column;gap:8px;font-size:14px;">
+
+        <div style="padding:8px 10px;">
+          <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
+          <p style="margin:4px 0;font-size:13px;">
+            ${ivEstablished ? "Виконано" : "Не виконано"}
+          </p>
+
+          ${!ivEstablished
+            ? compactButton("establish-iv", "ПІДТВЕРДИТИ ДОСТУП")
+            : ""}
+        </div>
+
+        <div style="padding:8px 10px;">
+          <strong>Адреналін 1 мг</strong>
+          <p style="margin:4px 0;font-size:13px;">
+            ${needsAdrenaline
+              ? "Показане введення за алгоритмом."
+              : "Наступне введення — відповідно до інтервалу алгоритму."}
+          </p>
+
+          ${needsAdrenaline
+            ? compactButton("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
+            : ""}
+        </div>
+      </div>
+
+      <div style="margin-top:10px;text-align:center;">
+        ${twoMinutesPassed
+          ? compactButton("complete-care", "ЗАВЕРШИТИ ЦИКЛ СЛР")
+          : `
+            <p style="font-size:13px;color:#aebfce;">
+              Завершення циклу буде доступне після 2 хвилин СЛР.
+            </p>
+          `}
+      </div>
+    `
+  ));
+}
 
   function establishIV() {
     if (ivEstablished) return;
@@ -642,8 +723,15 @@ min-height:62px !important;
   }
 
   function completeCare() {
-    completeRound();
+  const elapsed = Math.max(0, now() - roundStartedAt);
+
+  if (elapsed < 120000) {
+    showHint("Ще не минуло 2 хвилини від початку циклу СЛР.");
+    return;
   }
+
+  completeRound();
+}
 
   // --------------------------------------------------
   // ШОКОВА ГІЛКА
@@ -941,6 +1029,22 @@ min-height:62px !important;
       case "rhythm-answer-asystole":
         handleRhythmAnswer("asystole");
         break;
+
+        case "defib-answer-shock":
+  handleDefibRhythmAnswer("shock");
+  break;
+
+case "defib-answer-pulse":
+  handleDefibRhythmAnswer("pulse");
+  break;
+
+case "defib-answer-adrenaline":
+  handleDefibRhythmAnswer("adrenaline");
+  break;
+
+case "defib-answer-amiodarone":
+  handleDefibRhythmAnswer("amiodarone");
+  break;
 
       case "establish-iv":
         establishIV();
