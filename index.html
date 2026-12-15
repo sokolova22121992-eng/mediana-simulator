@@ -2062,103 +2062,39 @@ modeZone.addEventListener("click", () => {
   }
 });
   // ======================================
-// НАВІГАЦІЯ СТАРТОВИХ ЕКРАНІВ
+// ======================================
+// ПЕРЕХІД ЗІ СТАРТОВОЇ СТОРІНКИ ДО MEDIANA
 // ======================================
 
 const welcomeScreen =
   document.getElementById("welcomeScreen");
 
-const callScreen =
-  document.getElementById("callScreen");
-  const simulator =
+const simulator =
   document.querySelector(".simulator");
 
 const startShiftBtn =
   document.getElementById("startShiftBtn");
 
-const beginSimulationBtn =
-  document.getElementById("beginSimulationBtn");
-
-
-// ПОЧАТИ ЗМІНУ
-
 startShiftBtn.addEventListener("click", () => {
 
-  const { callNumber: number, scenario } = getNextScenario();
-
-activeScenario = scenario;
-
-  // Номер виклику
-  document.getElementById("callNumber").textContent =
-    `ВИКЛИК ${number}`;
-
-  // Пацієнт
-  document.getElementById("callPatient").textContent =
-    scenario.patient;
-
-  // Привід до виклику
-  document.getElementById("callReason").textContent =
-    scenario.reason;
-
-  // Первинне враження
-  const observationsContainer =
-    document.getElementById("callObservations");
-
-  observationsContainer.replaceChildren();
-
-  scenario.observations.forEach(line => {
-
-    const item = document.createElement("div");
-    item.className = "assessment-item";
-
-    const badge = document.createElement("span");
-    badge.className = "assessment-number";
-    badge.textContent = "В";
-
-    const description = document.createElement("span");
-    description.textContent = line.replace(/^В /, "");
-
-    item.appendChild(badge);
-    item.appendChild(description);
-
-    observationsContainer.appendChild(item);
-
-  });
-
+  // Закриваємо стартову сторінку
   welcomeScreen.hidden = true;
-  callScreen.hidden = false;
 
-});
-
-// ======================================
-// СТАРТ СИМУЛЯЦІЇ ТА КЛІНІЧНОГО ТРЕНІНГУ
-// ======================================
-
-
-beginSimulationBtn.addEventListener("click", () => {
-
-  // Ховаємо екран виклику
-  callScreen.hidden = true;
-
-  // Відкриваємо симулятор
+  // Відкриваємо дефібрилятор
   simulator.classList.add("active");
-
-  // Вмикаємо режим тренінгу
   simulator.classList.add("training-mode");
 
-  // Вимикаємо редагування зон
+  // Вимикаємо режим редагування зон
   setEditing(false);
 
   // Вимикаємо редактор екрана після розряду
   completedScreen.setEditorEnabled(false);
 
-  // Запускаємо клінічний тренінг
-  training.start({
-    scenario: activeScenario
-  });
+  // Повідомлення користувачу
+  testResult.textContent =
+    "Увімкніть дефібрилятор у ручний режим.";
 
 });
-
 </script>
 
 </body>
