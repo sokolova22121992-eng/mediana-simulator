@@ -327,33 +327,49 @@ export function createTraining({
   // ПОЧАТКОВИЙ ЕКРАН — ТІЛЬКИ ОДНА КНОПКА
   // --------------------------------------------------
 
-  function renderPowerPrompt() {
-    stage = "waiting-device-power";
+ 
+function renderPowerPrompt() {
+  stage = "waiting-device-power";
 
-    render(shell(
-      "ОЦІНКА РИТМУ",
-      "",
-      `
-        <div class="training-rhythm-screen">
-          <button
-            type="button"
-            class="training-button training-button-rhythm"
-            data-training-action="request-rhythm-assessment">
-            <span class="training-rhythm-icon">⌁</span>
-            <span>ОЦІНИТИ РИТМ</span>
-          </button>
+  render(shell(
+    "ОЦІНКА РИТМУ",
+    "",
+    `
+      <div class="training-rhythm-screen">
+        <button
+          type="button"
+          class="training-button training-button-rhythm"
+          data-training-action="request-rhythm-assessment">
 
-          <div
-            class="training-rhythm-status"
-            aria-live="polite">
-            Спершу увімкніть дефібрилятор у ручний режим.
-          </div>
+          <svg
+            class="training-rhythm-icon"
+            viewBox="0 0 32 40"
+            aria-hidden="true">
+            <path
+              d="M19 2 L6 22 H15 L12 38 L27 15 H18 Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+          </svg>
+
+          <span class="training-rhythm-button-text">
+            ОЦІНИТИ РИТМ
+          </span>
+        </button>
+
+        <div
+          class="training-rhythm-status"
+          aria-live="polite">
+          Спершу увімкніть дефібрилятор у ручний режим.
         </div>
-      `
-    ));
+      </div>
+    `
+  ));
 
-    updateRhythmButton(getDeviceState());
-  }
+  updateRhythmButton(getDeviceState());
+}
 
   function updateRhythmButton(state) {
     const buttonElement = container.querySelector(
