@@ -552,7 +552,52 @@ function confirmRhythmAssessment() {
   record("pulse-absent", true);
   renderCareActions();
 }
+// ======================================
+// ФІБРИЛЯЦІЯ ШЛУНОЧКІВ — НАСТУПНА ДІЯ
+// ======================================
 
+function renderDefibRhythmQuestion() {
+  stage = "defib-rhythm-question";
+
+  render(shell(
+    "ФІБРИЛЯЦІЯ ШЛУНОЧКІВ",
+    "Яка наступна дія?",
+    `
+      <div class="training-options">
+        ${button("defib-answer-pulse", "ПЕРЕВІРКА ПУЛЬСУ")}
+        ${button("defib-answer-shock", "ДЕФІБРИЛЯЦІЯ")}
+        ${button("defib-answer-amiodarone", "АМІОДАРОН")}
+        ${button("defib-answer-adrenaline", "АДРЕНАЛІН")}
+      </div>
+    `
+  ));
+}
+
+function handleDefibRhythmAnswer(answer) {
+  if (stage !== "defib-rhythm-question") return;
+
+  if (answer !== "shock") {
+    record("defib-next-step", false, {
+      rhythm: "vf",
+      selected: answer,
+      expected: "shock"
+    });
+
+    showHint(
+      "Неправильно. При фібриляції шлуночків наступна дія — дефібриляція."
+    );
+
+    return;
+  }
+
+  record("defib-next-step", true, {
+    rhythm: "vf",
+    selected: "shock"
+  });
+
+  renderDefibPreparation();
+}
+  
 function renderVtImmediateAction() {
   stage = "vt-immediate-action";
 
@@ -820,14 +865,24 @@ function renderCareActions() {
 
   stage = "energy";
 
+  const isVF = currentRhythm?.category === "vf";
+
+  const rhythmTitle = isVF
+    ? "Фібриляція шлуночків."
+    : "Шлуночкова тахікардія без пульсу.";
+
+  const rhythmMessage = isVF
+    ? "Фібриляція шлуночків потребує проведення дефібриляції."
+    : "Шлуночкова тахікардія без пульсу потребує проведення дефібриляції.";
+
   render(shell(
     "ПІДГОТОВКА ДО РОЗРЯДУ",
-    "Шлуночкова тахікардія без пульсу.",
+    rhythmTitle,
     `
       <div class="training-instruction">
         <strong>ДЕФІБРИЛЯЦІЯ ПОКАЗАНА</strong>
         <br><br>
-        Шлуночкова тахікардія без пульсу потребує проведення дефібриляції.
+        ${rhythmMessage}
         <br><br>
         Виберіть та підтвердіть енергію безпосередньо
         на дефібриляторі MEDIANA D500.
