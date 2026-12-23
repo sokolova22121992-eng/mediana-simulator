@@ -910,8 +910,8 @@ function renderCareActions() {
     showHint("Виконайте розряд фізичною кнопкою SHOCK на MEDIANA D500.");
   }
 
- function shockCompleted() {
-  if (!canShock()) return;
+function shockCompleted() {
+  if (!active || !currentChargeCompleted) return;
 
   shockCount += 1;
 
