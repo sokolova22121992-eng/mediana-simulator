@@ -967,8 +967,8 @@ function renderCareActions() {
   }
 
   function reassess() {
-    beginRhythmAssessment();
-  }
+  beginRhythmAssessment();
+}
 
   // --------------------------------------------------
   // ЗВІТ
