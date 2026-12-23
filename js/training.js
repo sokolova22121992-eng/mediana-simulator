@@ -911,7 +911,7 @@ function renderCareActions() {
   }
 
 function shockCompleted() {
-  if (!active || !currentChargeCompleted) return;
+  if (!active) return;
 
   shockCount += 1;
 
