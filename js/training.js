@@ -910,17 +910,32 @@ function renderCareActions() {
     showHint("Виконайте розряд фізичною кнопкою SHOCK на MEDIANA D500.");
   }
 
-  function shockCompleted() {
-    if (!canShock()) return;
+ function shockCompleted() {
+  if (!canShock()) return;
 
-    shockCount += 1;
-    record("shock-completed", true, {
-      energy: targetEnergy,
-      shockCount
-    });
+  shockCount += 1;
 
-    completeRound();
-  }
+  record("shock-completed", true, {
+    energy: targetEnergy,
+    shockCount
+  });
+
+  stage = "post-shock";
+
+  render(shell(
+    "РОЗРЯД ВИКОНАНО",
+    `Виконано розрядів: ${shockCount}.`,
+    `
+      <div class="training-instruction">
+        Подумайте про наступні дії під час двохвилинного циклу СЛР.
+        <br><br>
+        Таймер на дефібриляторі продовжує працювати.
+      </div>
+
+      ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
+    `
+  ));
+}
 
   // --------------------------------------------------
   // ЗАВЕРШЕННЯ ТА ПОВТОРНА ОЦІНКА
