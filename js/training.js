@@ -559,6 +559,29 @@ function confirmRhythmAssessment() {
 
   renderCareActions();
 }
+  // ======================================
+// ОЦІНКА ЦЕНТРАЛЬНОГО ПУЛЬСУ ПРИ ШТ
+// ======================================
+
+function renderPulseAssessment() {
+  stage = "pulse-assessment";
+
+  render(shell(
+    "ОЦІНКА ЦЕНТРАЛЬНОГО ПУЛЬСУ",
+    "Шлуночкова тахікардія.",
+    `
+      <div class="training-pulse-message">
+        Перевірте наявність пульсу на центральній артерії
+        протягом не більше 10 секунд.
+      </div>
+
+      <div class="training-options">
+        ${button("pulse-absent", "ПУЛЬС ВІДСУТНІЙ")}
+        ${button("pulse-present", "ПУЛЬС НАЯВНИЙ")}
+      </div>
+    `
+  ));
+}
 function renderDefibRhythmQuestion() {
   stage = "defib-rhythm-question";
 
