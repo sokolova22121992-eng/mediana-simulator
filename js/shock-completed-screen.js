@@ -288,6 +288,17 @@ let completionTimeout = null;
         rect.width * p.width / 100 * 1.5
       )
     );
+    } else if (
+    id === "shockCount" ||
+    id === "consumedEnergy"
+  ) {
+    fontSize = Math.max(
+      4,
+      Math.min(
+        (rect.height * p.height / 100) * 1.35,
+        (rect.width * p.width / 100) / 2.5
+      )
+    );
   } else {
     fontSize = Math.max(
       4,
