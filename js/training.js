@@ -812,30 +812,29 @@ function renderCareActions() {
     showSuccess("Безпеку перед розрядом підтверджено.");
   }
 
-  function continueEnergy() {
-    if (!gelApplied || !oxygenMovedAway || !finalSafetyConfirmed) {
-      showHint("Спершу виконайте всі перевірки безпеки.");
-      return;
-    }
-
-    stage = "energy";
-
-    render(shell(
-      "ВИБІР ЕНЕРГІЇ",
-      `Цільова енергія: ${targetEnergy} Дж.`,
-      `
-        <div class="training-instruction">
-          Виберіть енергію на дефібриляторі та підтвердіть її.
-        </div>
-      `
-    ));
-
-    onDeviceAction("enable-energy-selection", {
-      targetEnergy,
-      round
-    });
+ function continueEnergy() {
+  if (!gelApplied || !oxygenMovedAway || !finalSafetyConfirmed) {
+    showHint("Спершу виконайте всі перевірки безпеки.");
+    return;
   }
 
+  stage = "energy";
+
+  render(shell(
+    "ПІДГОТОВКА ДО РОЗРЯДУ",
+    "Шлуночкова тахікардія без пульсу.",
+    `
+      <div class="training-instruction">
+        <strong>ДЕФІБРИЛЯЦІЯ ПОКАЗАНА</strong>
+        <br><br>
+        Шлуночкова тахікардія без пульсу потребує проведення дефібриляції.
+        <br><br>
+        Виберіть та підтвердіть енергію безпосередньо
+        на дефібриляторі MEDIANA D500.
+      </div>
+    `
+  ));
+}
   function confirmEnergy(value) {
     const energy = Number(value?.energy ?? value);
 
