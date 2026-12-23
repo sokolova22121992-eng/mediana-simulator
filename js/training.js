@@ -576,28 +576,37 @@ function renderDefibRhythmQuestion() {
 function handleDefibRhythmAnswer(answer) {
   if (stage !== "defib-rhythm-question") return;
 
-  if (answer !== "shock") {
-    record("defib-next-step", false, {
-      rhythm: "vf",
-      selected: answer,
-      expected: "shock"
-    });
-
+  // При ФШ пульс не перевіряють
+  if (answer === "pulse") {
     showHint(
-      "Неправильно. При фібриляції шлуночків наступна дія — дефібриляція."
+      "При фібриляції шлуночків пульс на центральних артеріях не перевіряють, оскільки хаотична електрична активність шлуночків не забезпечує ефективного серцевого викиду та формування пульсової хвилі."
     );
 
     return;
   }
 
-  record("defib-next-step", true, {
+  // Правильна дія — дефібриляція
+  if (answer === "shock") {
+    record("defib-next-step", true, {
+      rhythm: "vf",
+      selected: "shock"
+    });
+
+    renderDefibPreparation();
+    return;
+  }
+
+  // Медикаменти не є наступною дією перед першим розрядом
+  record("defib-next-step", false, {
     rhythm: "vf",
-    selected: "shock"
+    selected: answer,
+    expected: "shock"
   });
 
-  renderDefibPreparation();
+  showHint(
+    "При фібриляції шлуночків першочерговою дією є дефібриляція."
+  );
 }
-  
 function renderVtImmediateAction() {
   stage = "vt-immediate-action";
 
