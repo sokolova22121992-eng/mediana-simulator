@@ -827,9 +827,6 @@ function renderCareActions() {
         <div class="training-instruction">
           Виберіть енергію на дефібриляторі та підтвердіть її.
         </div>
-
-        ${button("open-energy-selection", "ВІДКРИТИ ВИБІР ЕНЕРГІЇ")}
-        ${button("confirm-current-energy", "ПІДТВЕРДИТИ ЕНЕРГІЮ")}
       `
     ));
 
