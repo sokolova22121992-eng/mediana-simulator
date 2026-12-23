@@ -549,7 +549,16 @@ function confirmRhythmAssessment() {
     return;
   }
 
-  record("pulse-absent", true);
+  if (currentRhythm.category === "sinus") {
+    renderSinusImmediateAction();
+    return;
+  }
+
+  // Асистолія — окрема нешокова гілка
+  record("pulse-absent", true, {
+    rhythm: "asystole"
+  });
+
   renderCareActions();
 }
 // ======================================
@@ -606,6 +615,116 @@ function handleDefibRhythmAnswer(answer) {
   showHint(
     "При фібриляції шлуночків першочерговою дією є дефібриляція."
   );
+}
+  // ======================================
+// СИНУСОВИЙ РИТМ — ПЕРЕВІРКА ПУЛЬСУ
+// ======================================
+
+function renderSinusImmediateAction() {
+  stage = "sinus-immediate-action";
+
+  render(shell(
+    "ОРГАНІЗОВАНИЙ РИТМ",
+    "НАСТУПНА ДІЯ?",
+    `
+      <div class="training-options">
+        ${button("sinus-action-iv", "ВСТАНОВИТИ В/В ДОСТУП")}
+        ${button("sinus-action-adrenaline", "АДРЕНАЛІН 1 МГ")}
+        ${button("sinus-action-pulse", "ПЕРЕВІРИТИ ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ")}
+      </div>
+    `
+  ));
+}
+
+function handleSinusImmediateAction(action) {
+  if (action !== "pulse") {
+    record("sinus-immediate-action", false, {
+      selected: action,
+      expected: "pulse"
+    });
+
+    showHint(
+      "При організованому ритмі необхідно спочатку перевірити наявність центрального пульсу."
+    );
+
+    return;
+  }
+
+  record("sinus-pulse-assessment", true);
+
+  renderPeaExplanation();
+}
+
+// ======================================
+// БЕА — НАСТУПНИЙ КРОК
+// ======================================
+
+function renderPeaExplanation() {
+  stage = "pea-explanation";
+
+  record("pulse-absent", true, {
+    rhythm: "sinus",
+    diagnosis: "pea"
+  });
+
+  render(shell(
+    "БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ",
+    "Організований ритм без пульсу — БЕА.",
+    `
+      <div class="training-instruction">
+        Організована електрична активність серця
+        не забезпечує ефективного серцевого викиду
+        та формування пульсової хвилі.
+        <br><br>
+        <strong>
+          Негайно розпочніть компресії грудної клітки
+          та вентиляцію за допомогою повітряного мішка.
+        </strong>
+      </div>
+
+      <div class="training-options">
+        ${button("pea-continue", "НАСТУПНА ДІЯ")}
+      </div>
+    `
+  ));
+}
+
+function renderPeaNextAction() {
+  stage = "pea-next-action";
+
+  render(shell(
+    "БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ",
+    "Що потрібно робити наступним кроком?",
+    `
+      <div class="training-options">
+        ${button("pea-answer-iv-adrenaline", "В/В ДОСТУП ТА АДРЕНАЛІН 1 МГ")}
+        ${button("pea-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
+        ${button("pea-answer-cardioversion", "КАРДІОВЕРСІЯ")}
+        ${button("pea-answer-amiodarone", "АМІОДАРОН 300 МГ")}
+      </div>
+    `
+  ));
+}
+
+function handlePeaNextAction(answer) {
+  if (answer !== "iv-adrenaline") {
+    record("pea-next-action", false, {
+      selected: answer,
+      expected: "iv-adrenaline"
+    });
+
+    showHint(
+      "При БЕА дефібриляція, кардіоверсія та аміодарон не показані. Забезпечте в/в або в/к доступ та введіть адреналін 1 мг."
+    );
+
+    return;
+  }
+
+  record("pea-next-action", true, {
+    selected: "iv-adrenaline"
+  });
+
+  renderCareActions();
 }
 function renderVtImmediateAction() {
   stage = "vt-immediate-action";
@@ -1129,6 +1248,37 @@ function shockCompleted() {
       case "rhythm-answer-asystole":
         handleRhythmAnswer("asystole");
         break;
+        case "sinus-action-iv":
+  handleSinusImmediateAction("iv");
+  break;
+
+case "sinus-action-adrenaline":
+  handleSinusImmediateAction("adrenaline");
+  break;
+
+case "sinus-action-pulse":
+  handleSinusImmediateAction("pulse");
+  break;
+
+case "pea-continue":
+  renderPeaNextAction();
+  break;
+
+case "pea-answer-iv-adrenaline":
+  handlePeaNextAction("iv-adrenaline");
+  break;
+
+case "pea-answer-defibrillation":
+  handlePeaNextAction("defibrillation");
+  break;
+
+case "pea-answer-cardioversion":
+  handlePeaNextAction("cardioversion");
+  break;
+
+case "pea-answer-amiodarone":
+  handlePeaNextAction("amiodarone");
+  break;
 case "vt-action-defibrillation":
   handleVtImmediateAction("defibrillation");
   break;
