@@ -53,8 +53,9 @@ export function createTraining({
   let completedRounds = [];
   let roundActions = [];
 
-  let scenario = null;
-  let roundStartedAt = 0;
+ let scenario = null;
+let roundStartedAt = 0;
+let peaCprStartedAt = null;
 
   let shockCount = 0;
   let currentEnergyConfirmed = false;
@@ -707,6 +708,8 @@ function renderPeaNextAction() {
 }
 
 function handlePeaNextAction(answer) {
+  if (stage !== "pea-next-action") return;
+
   if (answer !== "iv-adrenaline") {
     record("pea-next-action", false, {
       selected: answer,
@@ -724,7 +727,8 @@ function handlePeaNextAction(answer) {
     selected: "iv-adrenaline"
   });
 
-  renderCareActions();
+  peaCprStartedAt = now();
+  renderPeaCprCycle();
 }
 function renderVtImmediateAction() {
   stage = "vt-immediate-action";
@@ -813,7 +817,56 @@ function handleVtPulselessAction(action) {
     return now() - lastAdrenalineAt >= 240;
   }
 
- 
+
+  // ======================================
+// БЕА — НАСТУПНА ДІЯ ТА ЦИКЛ СЛР
+// ======================================
+
+function renderPeaCprCycle() {
+  stage = "pea-cpr-cycle";
+
+  const elapsed = Math.max(0, now() - peaCprStartedAt);
+  const remainingMs = Math.max(0, 120000 - elapsed * 1000);
+
+  if (remainingMs > 0) {
+    render(shell(
+      "ДВОХВИЛИННИЙ ЦИКЛ СЛР",
+      "БЕА — НЕШОКОВИЙ РИТМ.",
+      `
+        <div class="training-instruction">
+          <strong>Продовжуйте СЛР протягом 2 хвилин.</strong>
+          <br><br>
+          Виконуйте компресії грудної клітки та вентиляцію
+          за допомогою повітряного мішка.
+          <br><br>
+          Забезпечте судинний доступ та введіть адреналін 1 мг,
+          якщо ці дії ще не виконані.
+          <br><br>
+          Дефібриляція не показана.
+        </div>
+      `
+    ));
+
+    setTimeout(() => {
+      if (stage === "pea-cpr-cycle") {
+        renderPeaCprCycle();
+      }
+    }, remainingMs);
+
+    return;
+  }
+
+  render(shell(
+    "ДВОХВИЛИННИЙ ЦИКЛ СЛР ЗАВЕРШЕНО",
+    "Потрібно повторно оцінити ритм.",
+    `
+      <div class="training-instruction">
+        Двохвилинний цикл СЛР завершено.
+      </div>
+      ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
+    `
+  ));
+}
 function renderCareActions() {
   stage = "care";
 
@@ -1371,13 +1424,19 @@ case "defib-answer-amiodarone":
         performShock();
         break;
 
-      case "reassess-rhythm":
-        reassess();
-        break;
+     case "reassess-rhythm":
+  reassess();
+  break;
 
-      case "show-report":
-        showReport();
-        break;
+case "pea-reassess":
+  if (stage === "pea-cpr-cycle") {
+    reassess();
+  }
+  break;
+
+case "show-report":
+  showReport();
+  break;
 
       case "close-training":
         stop();
