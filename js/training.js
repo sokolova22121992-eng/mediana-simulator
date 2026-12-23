@@ -539,106 +539,19 @@ min-height:62px !important;
 function confirmRhythmAssessment() {
   if (!currentRhythm) return;
 
-  // Фібриляція шлуночків:
-  // одразу переходимо до питання про наступний крок.
   if (currentRhythm.category === "vf") {
     renderDefibRhythmQuestion();
     return;
   }
 
-  // Шлуночкова тахікардія:
-  // спочатку оцінюємо центральний пульс.
   if (currentRhythm.category === "vt") {
-    renderPulseAssessment();
+    renderVtImmediateAction();
     return;
   }
 
-  // Синусовий ритм та асистолія:
-  // у цій версії тренажера пульс відсутній.
   record("pulse-absent", true);
-
   renderCareActions();
 }
-  // ======================================
-// ОЦІНКА ЦЕНТРАЛЬНОГО ПУЛЬСУ ПРИ ШТ
-// ======================================
-
-function renderPulseAssessment() {
-  stage = "pulse-assessment";
-
-  render(shell(
-    "ОЦІНКА ЦЕНТРАЛЬНОГО ПУЛЬСУ",
-    "Шлуночкова тахікардія.",
-    `
-      <div class="training-pulse-message">
-        Перевірте наявність пульсу на центральній артерії
-        протягом не більше 10 секунд.
-      </div>
-
-      <div class="training-options">
-        ${button("pulse-absent", "ПУЛЬС ВІДСУТНІЙ")}
-        ${button("pulse-present", "ПУЛЬС НАЯВНИЙ")}
-      </div>
-    `
-  ));
-}
-  function handlePulseAssessment(result) {
-  if (result === "absent") {
-    record("pulse-absent", true, {
-      rhythm: "vt"
-    });
-
-    renderDefibRhythmQuestion();
-    return;
-  }
-
-  if (result === "present") {
-    record("pulse-present", true, {
-      rhythm: "vt"
-    });
-
-    showHint(
-      "Пульс наявний. Це ШТ із пульсом — потрібна окрема гілка алгоритму."
-    );
-  }
-}
-function renderDefibRhythmQuestion() {
-  stage = "defib-rhythm-question";
-
-  render(shell(
-    "ДЕФІБРИЛЯЦІЙНИЙ РИТМ",
-    "Який наступний крок?",
-    `
-      <div class="training-options">
-        ${button("defib-answer-shock", "ПРОВЕСТИ ДЕФІБРИЛЯЦІЮ")}
-        ${button("defib-answer-pulse", "ПЕРЕВІРИТИ ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ")}
-        ${button("defib-answer-adrenaline", "ВВЕСТИ АДРЕНАЛІН")}
-        ${button("defib-answer-amiodarone", "ВВЕСТИ АМІОДАРОН")}
-      </div>
-    `
-  ));
-}
-
-function handleDefibRhythmAnswer(answer) {
-  if (answer !== "shock") {
-    record("defib-next-step", false, {
-      selected: answer,
-      expected: "shock"
-    });
-
-    showHint(
-      "Неправильно. При ФШ або ШТ без пульсу наступний крок — дефібриляція."
-    );
-    return;
-  }
-
-  record("defib-next-step", true, {
-    selected: "shock"
-  });
-
-  renderDefibPreparation();
-}
-
   // --------------------------------------------------
   // НЕШОКОВА ГІЛКА
   // --------------------------------------------------
