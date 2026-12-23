@@ -582,6 +582,26 @@ function renderPulseAssessment() {
     `
   ));
 }
+  function handlePulseAssessment(result) {
+  if (result === "absent") {
+    record("pulse-absent", true, {
+      rhythm: "vt"
+    });
+
+    renderDefibRhythmQuestion();
+    return;
+  }
+
+  if (result === "present") {
+    record("pulse-present", true, {
+      rhythm: "vt"
+    });
+
+    showHint(
+      "Пульс наявний. Це ШТ із пульсом — потрібна окрема гілка алгоритму."
+    );
+  }
+}
 function renderDefibRhythmQuestion() {
   stage = "defib-rhythm-question";
 
@@ -1052,7 +1072,13 @@ function renderCareActions() {
       case "rhythm-answer-asystole":
         handleRhythmAnswer("asystole");
         break;
+case "pulse-absent":
+  handlePulseAssessment("absent");
+  break;
 
+case "pulse-present":
+  handlePulseAssessment("present");
+  break;
         case "defib-answer-shock":
   handleDefibRhythmAnswer("shock");
   break;
