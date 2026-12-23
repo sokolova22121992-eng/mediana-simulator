@@ -552,6 +552,75 @@ function confirmRhythmAssessment() {
   record("pulse-absent", true);
   renderCareActions();
 }
+
+function renderVtImmediateAction() {
+  stage = "vt-immediate-action";
+
+  render(shell(
+    "НЕГАЙНА НАСТУПНА ДІЯ",
+    "Шлуночкова тахікардія.",
+    `
+      <div class="training-options">
+        ${button("vt-action-defibrillation", "ПРОВЕСТИ ДЕФІБРИЛЯЦІЮ")}
+        ${button("vt-action-check-pulse", "ПЕРЕВІРИТИ ПУЛЬС")}
+        ${button("vt-action-amiodarone", "ВВЕСТИ АМІОДАРОН")}
+        ${button("vt-action-adrenaline", "ВВЕСТИ АДРЕНАЛІН")}
+      </div>
+    `
+  ));
+}
+
+function handleVtImmediateAction(action) {
+  if (action !== "check-pulse") {
+    record("vt-immediate-action", false, {
+      selected: action,
+      expected: "check-pulse"
+    });
+
+    showHint("Спочатку необхідно перевірити центральний пульс.");
+    return;
+  }
+
+  record("vt-immediate-action", true);
+
+  renderVtPulselessAction();
+}
+
+function renderVtPulselessAction() {
+  stage = "vt-pulseless-action";
+
+  record("pulse-absent", true, {
+    rhythm: "vt"
+  });
+
+  render(shell(
+    "ПУЛЬС ВІДСУТНІЙ",
+    "ШТ без пульсу. НАСТУПНА ДІЯ?",
+    `
+      <div class="training-options">
+        ${button("vt-pulseless-shock", "ДЕФІБРИЛЯЦІЯ")}
+        ${button("vt-pulseless-amiodarone", "АМІОДАРОН")}
+        ${button("vt-pulseless-adrenaline", "АДРЕНАЛІН")}
+      </div>
+    `
+  ));
+}
+
+function handleVtPulselessAction(action) {
+  if (action !== "shock") {
+    record("vt-pulseless-next-step", false, {
+      selected: action,
+      expected: "shock"
+    });
+
+    showHint("Неправильно. При ШТ без пульсу наступна дія — дефібриляція.");
+    return;
+  }
+
+  record("vt-pulseless-next-step", true);
+
+  renderDefibPreparation();
+}
   // --------------------------------------------------
   // НЕШОКОВА ГІЛКА
   // --------------------------------------------------
@@ -985,12 +1054,32 @@ function renderCareActions() {
       case "rhythm-answer-asystole":
         handleRhythmAnswer("asystole");
         break;
-case "pulse-absent":
-  handlePulseAssessment("absent");
+case "vt-action-defibrillation":
+  handleVtImmediateAction("defibrillation");
   break;
 
-case "pulse-present":
-  handlePulseAssessment("present");
+case "vt-action-check-pulse":
+  handleVtImmediateAction("check-pulse");
+  break;
+
+case "vt-action-amiodarone":
+  handleVtImmediateAction("amiodarone");
+  break;
+
+case "vt-action-adrenaline":
+  handleVtImmediateAction("adrenaline");
+  break;
+
+case "vt-pulseless-shock":
+  handleVtPulselessAction("shock");
+  break;
+
+case "vt-pulseless-amiodarone":
+  handleVtPulselessAction("amiodarone");
+  break;
+
+case "vt-pulseless-adrenaline":
+  handleVtPulselessAction("adrenaline");
   break;
         case "defib-answer-shock":
   handleDefibRhythmAnswer("shock");
