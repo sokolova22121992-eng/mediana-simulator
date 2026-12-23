@@ -263,87 +263,95 @@ let completionTimeout = null;
     }
   }
 
-  function applyPosition(id) {
-    const element = elements[id];
-    const p = layout[id];
+ 
+function applyPosition(id) {
+  const element = elements[id];
+  const p = layout[id];
 
-    if (!element || !p) return;
+  if (!element || !p) return;
 
-    element.style.left = p.x + "%";
-    element.style.top = p.y + "%";
-    element.style.width = p.width + "%";
-    element.style.height = p.height + "%";
+  element.style.left = p.x + "%";
+  element.style.top = p.y + "%";
+  element.style.width = p.width + "%";
+  element.style.height = p.height + "%";
 
   if (id !== "screen") {
-  const rect = deviceWrap.getBoundingClientRect();
+    const rect = deviceWrap.getBoundingClientRect();
 
-  let fontSize;
+    let fontSize;
 
-   if (id === "manualCounter") {
-    // Розмір цифри залежить від розміру рамки
-    fontSize = Math.max(
-      4,
-      Math.min(
-        rect.height * p.height / 100 * 0.75,
-        rect.width * p.width / 100 * 1.5
-      )
-    );
+    if (id === "manualCounter") {
+      fontSize = Math.max(
+        4,
+        Math.min(
+          rect.height * p.height / 100 * 0.75,
+          rect.width * p.width / 100 * 1.5
+        )
+      );
+    } else if (id === "completedCounter") {
+      // Збільшений розмір цифри на екрані «Шок виконано»
+      fontSize = Math.max(
+        4,
+        rect.height * p.height / 100 * 2.5
+      );
     } else if (
-    id === "shockCount" ||
-    id === "consumedEnergy"
-  ) {
-    fontSize = Math.max(
-      4,
-      Math.min(
-        (rect.height * p.height / 100) * 1.35,
-        (rect.width * p.width / 100) / 2.5
-      )
+      id === "shockCount" ||
+      id === "consumedEnergy"
+    ) {
+      fontSize = Math.max(
+        4,
+        Math.min(
+          rect.height * p.height / 100 * 1.35,
+          rect.width * p.width / 100 / 2.5
+        )
+      );
+    } else {
+      fontSize = Math.max(
+        4,
+        Math.min(
+          rect.height * p.height / 100 * 0.78,
+          rect.width * p.width / 100 / 4.5
+        )
+      );
+    }
+
+    element.style.setProperty(
+      "font-size",
+      fontSize + "px",
+      "important"
     );
-  } else {
-    fontSize = Math.max(
-      4,
-      Math.min(
-        (rect.height * p.height / 100) * 0.78,
-        (rect.width * p.width / 100) / 4.5
-      )
-    );
+
+    if (element._value) {
+      element._value.style.setProperty(
+        "font-size",
+        fontSize + "px",
+        "important"
+      );
+    }
+
+    if (id === "manualCounter" && element._value) {
+      element._value.style.setProperty(
+        "color",
+        "#FFFFFF",
+        "important"
+      );
+
+      element._value.style.setProperty(
+        "visibility",
+        "visible",
+        "important"
+      );
+
+      element._value.style.setProperty(
+        "opacity",
+        "1",
+        "important"
+      );
+    }
   }
 
-  element.style.setProperty(
-  "font-size",
-  fontSize + "px",
-  "important"
-);
-
-if (id === "manualCounter" && element._value) {
-  element._value.style.setProperty(
-    "font-size",
-    fontSize + "px",
-    "important"
-  );
-
-  element._value.style.setProperty(
-    "color",
-    "#FFFFFF",
-    "important"
-  );
-
-  element._value.style.setProperty(
-    "visibility",
-    "visible",
-    "important"
-  );
-
-  element._value.style.setProperty(
-    "opacity",
-    "1",
-    "important"
-  );
+  updateHandle(id);
 }
-}
-
-    updateHandle(id);
-  }
 
   function updateCoordinates(id) {
     const p = layout[id];
