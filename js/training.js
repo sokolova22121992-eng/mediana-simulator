@@ -668,7 +668,7 @@ function handleSinusImmediateAction(action) {
 // ======================================
 
 function renderAsystoleExplanation() {
-  stage = "asystole-explanation";
+  stage = "asystole-next-action";
 
   render(shell(
     "АСИСТОЛІЯ",
@@ -697,8 +697,15 @@ function renderAsystoleExplanation() {
         </strong>
       </div>
 
+      <div class="training-instruction">
+        <strong>АСИСТОЛІЯ. ЯКА НАСТУПНА ДІЯ?</strong>
+      </div>
+
       <div class="training-options">
-        ${button("asystole-continue", "НАСТУПНА ДІЯ")}
+        ${button("asystole-answer-pulse", "ПЕРЕВІРИТИ ЦЕНТРАЛЬНИЙ ПУЛЬС")}
+        ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
+        ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП І АДРЕНАЛІН 1 МГ")}
+        ${button("asystole-answer-amiodarone", "АМІОДАРОН 300 МГ")}
       </div>
     `
   ));
@@ -1467,7 +1474,9 @@ case "pea-continue":
      case "asystole-continue":
   renderAsystoleNextAction();
   break;   
-
+case "asystole-answer-pulse":
+  handleAsystoleNextAction("pulse");
+  break;
        case "asystole-answer-iv-adrenaline":
   handleAsystoleNextAction("iv-adrenaline");
   break;
