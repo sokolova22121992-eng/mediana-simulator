@@ -158,6 +158,14 @@ let peaCprStartedAt = null;
       .training-button:hover {
         background: #24516c;
       }
+.training-button-completed {
+  background: #35d879 !important;
+  color: #062414 !important;
+  border: 1px solid #8affb6 !important;
+  box-shadow:
+    0 0 0 2px #35d87933,
+    0 0 18px #35d87999 !important;
+}
 
       .training-feedback {
         padding: 14px;
@@ -987,27 +995,41 @@ function renderCareActions() {
   // --------------------------------------------------
 
   function renderDefibPreparation() {
-    stage = "defib-preparation";
+  stage = "defib-preparation";
 
-    render(shell(
-      "ПІДГОТОВКА ДО ДЕФІБРИЛЯЦІЇ",
-     "Показане проведення дефібриляції. Підготуйте пристрій до розряду.",
-      `
-        <div class="training-instruction">
-          Перевірте контакт електродів, кисень та безпеку.
-          Виберіть енергію відповідно до налаштувань тренажера.
-        </div>
+  render(shell(
+    "ПІДГОТОВКА ДО ДЕФІБРИЛЯЦІЇ",
+    "Показане проведення дефібриляції. Підготуйте пристрій до розряду.",
+    `
+      <div class="training-instruction" style="
+        padding:10px 14px;
+        font-size:14px;
+        line-height:1.4;
+      ">
+        Перевірте контакт електродів, кисень та безпеку.
+        Виберіть енергію відповідно до налаштувань тренажера.
+      </div>
 
-        <div class="training-action-list">
-          ${button("apply-gel", "ПІДТВЕРДИТИ КОНТАКТ ЕЛЕКТРОДІВ")}
-          ${button("move-oxygen", "ВІДВЕСТИ КИСЕНЬ")}
-          ${button("confirm-safety", "ПІДТВЕРДИТИ БЕЗПЕКУ")}
-          ${button("continue-energy", "ПЕРЕЙТИ ДО ВИБОРУ ЕНЕРГІЇ")}
-        </div>
-      `
-    ));
-  }
+      <div class="training-action-list" style="
+        display:flex;
+        flex-direction:column;
+        gap:7px;
+      ">
+        ${button("apply-gel", "ПІДТВЕРДИТИ КОНТАКТ ЕЛЕКТРОДІВ")}
+        ${button("move-oxygen", "ВІДВЕСТИ КИСЕНЬ")}
+        ${button("confirm-safety", "ПІДТВЕРДИТИ БЕЗПЕКУ")}
+        ${button("continue-energy", "ПЕРЕЙТИ ДО ВИБОРУ ЕНЕРГІЇ")}
+      </div>
+    `
+  ));
 
+  container.querySelectorAll(".training-action-list .training-button")
+    .forEach(button => {
+      button.style.minHeight = "44px";
+      button.style.padding = "9px 14px";
+      button.style.fontSize = "14px";
+    });
+}
   function applyGel() {
     gelApplied = true;
     record("gel", true);
@@ -1162,8 +1184,6 @@ function shockCompleted() {
     `
       <div class="training-instruction">
         Подумайте про наступні дії під час двохвилинного циклу СЛР.
-        <br><br>
-        Таймер на дефібриляторі продовжує працювати.
       </div>
 
       ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
