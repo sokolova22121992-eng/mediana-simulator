@@ -673,20 +673,21 @@ function renderPeaExplanation() {
     "Організований ритм без пульсу — БЕА.",
     `
       <div class="training-instruction">
-        Організована електрична активність серця
-        не забезпечує ефективного серцевого викиду
-        та формування пульсової хвилі.
+       Організована електрична активність серця
+  не забезпечує ефективного скорочення серця
+  та серцевого викиду, тому пульсова хвиля відсутня.
 <br><br>
 
-<strong style="
-  display:block;
-  color:#ff4d4f;
-  font-size:19px;
-  font-weight:900;
-  letter-spacing:0.03em;
-">
-  ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ
-</strong>
+  <br><br>
+
+  <strong style="
+    display:block;
+    color:#ff4d4f;
+    font-size:19px;
+    font-weight:900;
+  ">
+    ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ
+  </strong>
 
 <br>
 
@@ -838,44 +839,28 @@ function handleVtPulselessAction(action) {
 function renderPeaCprCycle() {
   stage = "pea-cpr-cycle";
 
-  const elapsed = Math.max(0, now() - peaCprStartedAt);
-  const remainingMs = Math.max(0, 120000 - elapsed * 1000);
-
-  if (remainingMs > 0) {
-    render(shell(
-      "ДВОХВИЛИННИЙ ЦИКЛ СЛР",
-      "БЕА — НЕШОКОВИЙ РИТМ.",
-      `
-        <div class="training-instruction">
-          <strong>Продовжуйте СЛР протягом 2 хвилин.</strong>
-          <br><br>
-          Виконуйте компресії грудної клітки та вентиляцію
-          за допомогою повітряного мішка.
-          <br><br>
-          Забезпечте судинний доступ та введіть адреналін 1 мг,
-          якщо ці дії ще не виконані.
-          <br><br>
-          Дефібриляція не показана.
-        </div>
-      `
-    ));
-
-    setTimeout(() => {
-      if (stage === "pea-cpr-cycle") {
-        renderPeaCprCycle();
-      }
-    }, remainingMs);
-
-    return;
-  }
-
   render(shell(
-    "ДВОХВИЛИННИЙ ЦИКЛ СЛР ЗАВЕРШЕНО",
-    "Потрібно повторно оцінити ритм.",
+    "ДВОХВИЛИННИЙ ЦИКЛ СЛР",
+    "БЕА — НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
     `
       <div class="training-instruction">
-        Двохвилинний цикл СЛР завершено.
+        <strong>Продовжуйте СЛР протягом 2 хвилин.</strong>
+
+        <br><br>
+
+        Виконуйте компресії грудної клітки та вентиляцію
+        за допомогою повітряного мішка.
+
+        <br><br>
+
+        Забезпечте судинний доступ та введіть адреналін 1 мг,
+        якщо ці дії ще не виконані.
+
+        <br><br>
+
+        Дефібриляція не показана.
       </div>
+
       ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
     `
   ));
