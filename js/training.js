@@ -564,11 +564,11 @@ function confirmRhythmAssessment() {
   }
 
   // Асистолія — окрема нешокова гілка
-  record("pulse-absent", true, {
-    rhythm: "asystole"
-  });
+record("asystole-recognized", true, {
+  rhythm: "asystole"
+});
 
-  renderCareActions();
+renderAsystoleExplanation();
 }
 // ======================================
 // ФІБРИЛЯЦІЯ ШЛУНОЧКІВ — НАСТУПНА ДІЯ
@@ -663,7 +663,46 @@ function handleSinusImmediateAction(action) {
 
   renderPeaExplanation();
 }
+// ======================================
+// АСИСТОЛІЯ — ІНФОРМАЦІЙНИЙ ЕКРАН
+// ======================================
 
+function renderAsystoleExplanation() {
+  stage = "asystole-explanation";
+
+  render(shell(
+    "АСИСТОЛІЯ",
+    "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
+    `
+      <div class="training-instruction">
+        Асистолія — єдиний ритм, при якому відсутня
+        електрична активність серця.
+
+        <br><br>
+
+        <strong style="
+          display:block;
+          color:#ff4d4f;
+          font-size:19px;
+          font-weight:900;
+        ">
+          ДЕФІБРИЛЯЦІЯ НЕ ПОКАЗАНА
+        </strong>
+
+        <br>
+
+        <strong>
+          Негайно розпочніть компресії грудної клітки
+          та вентиляцію за допомогою повітряного мішка.
+        </strong>
+      </div>
+
+      <div class="training-options">
+        ${button("asystole-continue", "НАСТУПНА ДІЯ")}
+      </div>
+    `
+  ));
+}
 // ======================================
 // БЕА — НАСТУПНИЙ КРОК
 // ======================================
