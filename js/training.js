@@ -674,22 +674,15 @@ function renderAsystoleExplanation() {
     "АСИСТОЛІЯ",
     "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
     `
-      <div class="training-instruction">
+      <div class="training-instruction" style="
+        padding:12px 16px;
+        font-size:14px;
+        line-height:1.4;
+      ">
         Асистолія — єдиний ритм, при якому відсутня
         електрична активність серця.
 
         <br><br>
-
-        <strong style="
-          display:block;
-          color:#ff4d4f;
-          font-size:19px;
-          font-weight:900;
-        ">
-          ДЕФІБРИЛЯЦІЯ НЕ ПОКАЗАНА
-        </strong>
-
-        <br>
 
         <strong>
           Негайно розпочніть компресії грудної клітки
@@ -697,11 +690,16 @@ function renderAsystoleExplanation() {
         </strong>
       </div>
 
-      <div class="training-instruction">
-        <strong>АСИСТОЛІЯ. ЯКА НАСТУПНА ДІЯ?</strong>
+      <div class="training-instruction" style="
+        padding:10px 16px;
+        font-size:15px;
+        font-weight:800;
+        line-height:1.3;
+      ">
+        АСИСТОЛІЯ. ЯКА НАСТУПНА ДІЯ?
       </div>
 
-      <div class="training-options">
+      <div class="training-options" style="gap:7px;">
         ${button("asystole-answer-pulse", "ПЕРЕВІРИТИ ЦЕНТРАЛЬНИЙ ПУЛЬС")}
         ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
         ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП І АДРЕНАЛІН 1 МГ")}
@@ -709,6 +707,13 @@ function renderAsystoleExplanation() {
       </div>
     `
   ));
+
+  container.querySelectorAll(".training-options .training-button")
+    .forEach(button => {
+      button.style.minHeight = "42px";
+      button.style.padding = "8px 12px";
+      button.style.fontSize = "13px";
+    });
 }
 // ======================================
 // АСИСТОЛІЯ — НАСТУПНА ДІЯ
