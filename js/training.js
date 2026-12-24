@@ -1030,33 +1030,48 @@ function renderCareActions() {
       button.style.fontSize = "14px";
     });
 }
-  function applyGel() {
-    gelApplied = true;
-    record("gel", true);
-    showSuccess("Контакт електродів підтверджено.");
-  }
+ function applyGel() {
+  gelApplied = true;
+
+  container.querySelector(
+    '[data-training-action="apply-gel"]'
+  )?.classList.add("training-button-completed");
+
+  record("gel", true);
+  showSuccess("Контакт електродів підтверджено.");
+}
 
   function moveOxygen() {
-    oxygenMovedAway = true;
-    record("oxygen_away", true);
-    showSuccess("Кисень відведено від грудної клітки.");
+  oxygenMovedAway = true;
+
+  container.querySelector(
+    '[data-training-action="move-oxygen"]'
+  )?.classList.add("training-button-completed");
+
+  record("oxygen_away", true);
+  showSuccess("Кисень відведено від грудної клітки.");
+}
+
+ function confirmSafety() {
+  if (!gelApplied) {
+    showHint("Спочатку перевірте контакт електродів.");
+    return;
   }
 
-  function confirmSafety() {
-    if (!gelApplied) {
-      showHint("Спочатку перевірте контакт електродів.");
-      return;
-    }
-
-    if (!oxygenMovedAway) {
-      showHint("Спочатку відведіть кисень від грудної клітки.");
-      return;
-    }
-
-    finalSafetyConfirmed = true;
-    record("safety", true);
-    showSuccess("Безпеку перед розрядом підтверджено.");
+  if (!oxygenMovedAway) {
+    showHint("Спочатку відведіть кисень від грудної клітки.");
+    return;
   }
+
+  finalSafetyConfirmed = true;
+
+  container.querySelector(
+    '[data-training-action="confirm-safety"]'
+  )?.classList.add("training-button-completed");
+
+  record("safety", true);
+  showSuccess("Безпеку перед розрядом підтверджено.");
+}
 
  function continueEnergy() {
   if (!gelApplied || !oxygenMovedAway || !finalSafetyConfirmed) {
