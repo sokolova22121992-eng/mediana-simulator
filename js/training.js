@@ -704,6 +704,81 @@ function renderAsystoleExplanation() {
   ));
 }
 // ======================================
+// АСИСТОЛІЯ — НАСТУПНА ДІЯ
+// ======================================
+
+function renderAsystoleNextAction() {
+  stage = "asystole-next-action";
+
+  render(shell(
+    "АСИСТОЛІЯ",
+    "Що потрібно робити наступним кроком?",
+    `
+      <div class="training-options">
+        ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП ТА АДРЕНАЛІН 1 МГ")}
+        ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
+        ${button("asystole-answer-cardioversion", "КАРДІОВЕРСІЯ")}
+        ${button("asystole-answer-amiodarone", "АМІОДАРОН 300 МГ")}
+      </div>
+    `
+  ));
+}
+
+  function handleAsystoleNextAction(answer) {
+  if (stage !== "asystole-next-action") return;
+
+  if (answer !== "iv-adrenaline") {
+    record("asystole-next-action", false, {
+      selected: answer,
+      expected: "iv-adrenaline"
+    });
+
+    showHint(
+      "При асистолії дефібриляція, кардіоверсія та аміодарон не показані. Забезпечте в/в або в/к доступ та введіть адреналін 1 мг."
+    );
+
+    return;
+  }
+
+  record("asystole-next-action", true, {
+    selected: "iv-adrenaline"
+  });
+
+  peaCprStartedAt = now();
+  renderAsystoleCprCycle();
+}
+function renderAsystoleCprCycle() {
+  stage = "asystole-cpr-cycle";
+
+  render(shell(
+    "ДВОХВИЛИННИЙ ЦИКЛ СЛР",
+    "АСИСТОЛІЯ — НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
+    `
+      <div class="training-instruction">
+        <strong>Продовжуйте СЛР протягом 2 хвилин.</strong>
+
+        <br><br>
+
+        Виконуйте компресії грудної клітки та вентиляцію
+        за допомогою повітряного мішка.
+
+        <br><br>
+
+        Забезпечте судинний доступ та введіть адреналін 1 мг,
+        якщо ці дії ще не виконані.
+
+        <br><br>
+
+        Дефібриляція не показана.
+      </div>
+
+      ${button("asystole-reassess", "ОЦІНИТИ РИТМ")}
+    `
+  ));
+}
+  
+  
+// ======================================
 // БЕА — НАСТУПНИЙ КРОК
 // ======================================
 
@@ -1389,6 +1464,25 @@ case "pea-continue":
   renderPeaNextAction();
   break;
 
+     case "asystole-continue":
+  renderAsystoleNextAction();
+  break;   
+
+       case "asystole-answer-iv-adrenaline":
+  handleAsystoleNextAction("iv-adrenaline");
+  break;
+
+case "asystole-answer-defibrillation":
+  handleAsystoleNextAction("defibrillation");
+  break;
+
+case "asystole-answer-cardioversion":
+  handleAsystoleNextAction("cardioversion");
+  break;
+
+case "asystole-answer-amiodarone":
+  handleAsystoleNextAction("amiodarone");
+  break; 
 case "pea-answer-iv-adrenaline":
   handlePeaNextAction("iv-adrenaline");
   break;
@@ -1505,7 +1599,11 @@ case "pea-reassess":
     reassess();
   }
   break;
-
+case "asystole-reassess":
+  if (stage === "asystole-cpr-cycle") {
+    reassess();
+  }
+  break;
 case "show-report":
   showReport();
   break;
