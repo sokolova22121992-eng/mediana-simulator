@@ -670,9 +670,6 @@ function handleDefibRhythmAnswer(answer) {
     return;
   }
 
-    return;
-  }
-
   // Правильна дія — дефібриляція
   if (answer === "shock") {
     record("defib-next-step", true, {
