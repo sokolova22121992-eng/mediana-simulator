@@ -677,10 +677,21 @@ function handleSinusImmediateAction(action) {
       expected: "pulse"
     });
 
-       showHint(
+          showHint(
       "Організований ритм — це впорядкована електрична активність серця, яка потенційно може забезпечувати ефективні скорочення міокарда та серцевий викид. Сам вигляд організованого ритму не дозволяє визначити, що відбулось відновлення спонтанного кровообігу. Яка дія повинна бути найшвидше виконана?"
     );
 
+    const feedback = container.querySelector(".training-feedback");
+
+    if (feedback) {
+      feedback.style.padding = "7px 11px";
+      feedback.style.marginTop = "6px";
+      feedback.style.fontSize = "12px";
+      feedback.style.lineHeight = "1.25";
+      feedback.style.borderRadius = "8px";
+    }
+
+    return;
     return;
   }
 
