@@ -751,17 +751,17 @@ function renderAsystoleExplanation() {
 
   render(shell(
     "АСИСТОЛІЯ",
-    "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ",
+    "",
     `
       <div class="training-instruction asystole-info">
         <div>
-          Асистолія — відсутність визначуваної електричної
-          активності шлуночків.
+          Асистолія — відсутність визначуваної
+          електричної активності шлуночків.
         </div>
 
         <strong>
-          Негайно розпочніть компресії грудної клітки
-          та вентиляцію за допомогою повітряного мішка.
+          Негайно продовжуйте СЛР: компресії
+          грудної клітки та вентиляція мішком.
         </strong>
       </div>
 
@@ -772,7 +772,7 @@ function renderAsystoleExplanation() {
       <div class="training-options asystole-options">
         ${button("asystole-answer-pulse", "ПЕРЕВІРИТИ ЦЕНТРАЛЬНИЙ ПУЛЬС")}
         ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
-        ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП І АДРЕНАЛІН 1 МГ")}
+        ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП + АДРЕНАЛІН 1 МГ")}
         ${button("asystole-answer-amiodarone", "АМІОДАРОН 300 МГ")}
       </div>
     `
@@ -784,36 +784,36 @@ function renderAsystoleExplanation() {
   const question = container.querySelector(".asystole-question");
   const options = container.querySelector(".asystole-options");
 
-  if (panel) panel.style.padding = "8px 14px";
+  if (panel) panel.style.padding = "6px 12px";
 
   if (header) {
-    header.style.marginBottom = "8px";
-    header.style.paddingBottom = "8px";
+    header.style.marginBottom = "5px";
+    header.style.paddingBottom = "5px";
   }
 
   if (info) {
-    info.style.padding = "10px 14px";
-    info.style.fontSize = "14px";
-    info.style.lineHeight = "1.35";
+    info.style.padding = "7px 11px";
+    info.style.fontSize = "12px";
+    info.style.lineHeight = "1.25";
     info.style.display = "grid";
-    info.style.gap = "8px";
+    info.style.gap = "5px";
   }
 
   if (question) {
-    question.style.padding = "9px 14px";
-    question.style.margin = "8px 0";
-    question.style.fontSize = "14px";
-    question.style.lineHeight = "1.3";
+    question.style.padding = "6px 11px";
+    question.style.margin = "5px 0";
+    question.style.fontSize = "12px";
+    question.style.lineHeight = "1.2";
     question.style.fontWeight = "900";
   }
 
   if (options) {
-    options.style.gap = "6px";
+    options.style.gap = "5px";
 
     options.querySelectorAll(".training-button").forEach(button => {
-      button.style.minHeight = "40px";
-      button.style.padding = "7px 12px";
-      button.style.fontSize = "12px";
+      button.style.minHeight = "34px";
+      button.style.padding = "5px 10px";
+      button.style.fontSize = "11px";
     });
   }
 }
