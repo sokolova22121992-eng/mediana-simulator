@@ -555,9 +555,19 @@ min-height:62px !important;
         "На екрані дефібрилятора: відсутня електрична активность шлуночків. Комплекси QRS не реєструються. Зазначте, будь ласка, варіант такого ритму"
     };
 
-    showHint(
-      `${descriptions[currentRhythm.category]} Зазначте, будь ласка, варіант такого ритму.`
-    );
+   showHint(
+  `${descriptions[currentRhythm.category]} Зазначте, будь ласка, варіант такого ритму.`
+);
+
+const feedback = container.querySelector(".training-feedback");
+
+if (feedback) {
+  feedback.style.padding = "7px 11px";
+  feedback.style.marginTop = "6px";
+  feedback.style.fontSize = "12px";
+  feedback.style.lineHeight = "1.25";
+  feedback.style.borderRadius = "8px";
+}
 
     return;
   }
