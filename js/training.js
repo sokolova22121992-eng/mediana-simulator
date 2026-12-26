@@ -498,52 +498,76 @@ min-height:62px !important;
   }
 
   function renderRhythm() {
-    stage = "rhythm";
+  stage = "rhythm";
 
-    const options = Object.entries(RHYTHM_LABELS)
-      .map(([key, label]) =>
-        button(`rhythm-answer-${key}`, label)
-      )
-      .join("");
+  const options = Object.entries(RHYTHM_LABELS)
+    .map(([key, label]) =>
+      button(`rhythm-answer-${key}`, label)
+    )
+    .join("");
 
-    render(shell(
-      `РОЗПІЗНАВАННЯ РИТМУ — ЦИКЛ ${round}`,
-      "Оцініть ритм на екрані дефібрилятора.",
-      `
-        <div class="training-instruction">
-          Визначте ритм на екрані дефібрилятора та оберіть відповідь.
-        </div>
+  render(shell(
+    `РОЗПІЗНАВАННЯ РИТМУ — ЦИКЛ ${round}`,
+    "Оцініть ритм на екрані дефібрилятора.",
+    `
+      <div class="training-instruction" style="
+        padding:10px 14px;
+        font-size:13px;
+        line-height:1.35;
+      ">
+        Визначте ритм на екрані дефібрилятора
+        та оберіть відповідний варіант.
+      </div>
 
-        <div class="training-options">
-          ${options}
-        </div>
-      `
-    ));
-  }
+      <div class="training-options" style="gap:7px;">
+        ${options}
+      </div>
+    `
+  ));
 
-  function handleRhythmAnswer(category) {
-    if (!currentRhythm) return;
+  container.querySelectorAll(".training-options .training-button")
+    .forEach(button => {
+      button.style.minHeight = "42px";
+      button.style.padding = "8px 12px";
+      button.style.fontSize = "14px";
+    });
+}
+ function handleRhythmAnswer(category) {
+  if (!currentRhythm) return;
 
-    if (category !== currentRhythm.category) {
-      record("rhythm-recognition", false, {
-        selected: category,
-        expected: currentRhythm.category
-      });
-
-      showHint(
-        "Ритм визначено неправильно. Повторно оцініть ЕКГ. Поточний ритм не змінюється."
-      );
-
-      return;
-    }
-
-    record("rhythm-recognition", true, {
-      recognized: category
+  if (category !== currentRhythm.category) {
+    record("rhythm-recognition", false, {
+      selected: category,
+      expected: currentRhythm.category
     });
 
-    confirmRhythmAssessment();
+    const descriptions = {
+      vf:
+        "На екрані дефібрилятора — фібриляція шлуночків: хаотична електрична активність шлуночків без організованих комплексів QRS.",
+
+      vt:
+        "На екрані дефібрилятора — шлуночкова тахікардія: регулярний ритм із широкими комплексами QRS та високою частотою.",
+
+      sinus:
+        "На екрані дефібрилятора — синусовий ритм: організовані комплекси P–QRS–T із синусовим походженням.",
+
+      asystole:
+        "На екрані дефібрилятора — асистолія: відсутність визначуваної електричної активності шлуночків."
+    };
+
+    showHint(
+      `${descriptions[currentRhythm.category]} Зазначте, будь ласка, варіант такого ритму.`
+    );
+
+    return;
   }
 
+  record("rhythm-recognition", true, {
+    recognized: category
+  });
+
+  confirmRhythmAssessment();
+}
   
 function confirmRhythmAssessment() {
   if (!currentRhythm) return;
@@ -675,9 +699,9 @@ function renderAsystoleExplanation() {
     "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
     `
       <div class="training-instruction" style="
-        padding:12px 16px;
-        font-size:14px;
-        line-height:1.4;
+        padding:10px 14px;
+        font-size:13px;
+        line-height:1.35;
       ">
         Асистолія — єдиний ритм, при якому відсутня
         електрична активність серця.
@@ -691,15 +715,14 @@ function renderAsystoleExplanation() {
       </div>
 
       <div class="training-instruction" style="
-        padding:10px 16px;
-        font-size:15px;
+        padding:9px 14px;
+        font-size:14px;
         font-weight:800;
-        line-height:1.3;
       ">
         АСИСТОЛІЯ. ЯКА НАСТУПНА ДІЯ?
       </div>
 
-      <div class="training-options" style="gap:7px;">
+      <div class="training-options" style="gap:6px;">
         ${button("asystole-answer-pulse", "ПЕРЕВІРИТИ ЦЕНТРАЛЬНИЙ ПУЛЬС")}
         ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
         ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП І АДРЕНАЛІН 1 МГ")}
@@ -710,9 +733,9 @@ function renderAsystoleExplanation() {
 
   container.querySelectorAll(".training-options .training-button")
     .forEach(button => {
-      button.style.minHeight = "42px";
-      button.style.padding = "8px 12px";
-      button.style.fontSize = "13px";
+      button.style.minHeight = "38px";
+      button.style.padding = "7px 11px";
+      button.style.fontSize = "12px";
     });
 }
 // ======================================
@@ -806,38 +829,42 @@ function renderPeaExplanation() {
     "БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ",
     "Організований ритм без пульсу — БЕА.",
     `
-      <div class="training-instruction">
-       Організована електрична активність серця
-  не забезпечує ефективного скорочення серця
-  та серцевого викиду, тому пульсова хвиля відсутня.
-<br><br>
+      <div class="training-instruction" style="
+        padding:12px 16px;
+        font-size:14px;
+        line-height:1.4;
+      ">
+        Організована електрична активність серця
+        не забезпечує ефективного скорочення серця
+        та серцевого викиду, тому пульсова хвиля відсутня.
 
-  <br><br>
+        <br><br>
 
-  <strong style="
-    display:block;
-    color:#ff4d4f;
-    font-size:19px;
-    font-weight:900;
-  ">
-    ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ
-  </strong>
+        <strong style="
+          display:block;
+          color:#ff4d4f;
+          font-size:17px;
+          font-weight:900;
+        ">
+          ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ
+        </strong>
 
-<br>
+        <br>
 
-<strong>
-  Негайно розпочніть компресії грудної клітки
+        <strong>
+          Негайно розпочніть компресії грудної клітки
           та вентиляцію за допомогою повітряного мішка.
         </strong>
       </div>
 
-      <div class="training-options">
-        ${button("pea-continue", "НАСТУПНА ДІЯ")}
-      </div>
+      ${button("pea-continue", "НАСТУПНА ДІЯ")}
     `
   ));
-}
 
+  container.querySelector(
+    '[data-training-action="pea-continue"]'
+  ).style.minHeight = "44px";
+}
 function renderPeaNextAction() {
   stage = "pea-next-action";
 
@@ -864,8 +891,20 @@ function handlePeaNextAction(answer) {
       expected: "iv-adrenaline"
     });
 
+    const explanations = {
+      defibrillation:
+        "БЕА — це недефібриляційний ритм, тому дефібриляції не потребує. Продовжуйте СЛР та забезпечте судинний доступ.",
+
+      cardioversion:
+        "Кардіоверсія проводиться при тахіаритміях із пульсом, що супроводжуються гемодинамічною нестабільністю. При БЕА кардіоверсія не показана.",
+
+      amiodarone:
+        "Перша доза аміодарону під час СЛР застосовується після третьої дефібриляції при дефібриляційному ритмі. При БЕА аміодарон не показаний."
+    };
+
     showHint(
-      "При БЕА дефібриляція, кардіоверсія та аміодарон не показані. Забезпечте в/в або в/к доступ та введіть адреналін 1 мг."
+      explanations[answer] ||
+      "При БЕА необхідно забезпечити судинний доступ та ввести адреналін 1 мг."
     );
 
     return;
