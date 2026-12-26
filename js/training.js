@@ -1031,10 +1031,24 @@ function renderPeaCprCycle() {
 
         Дефібриляція не показана.
       </div>
-
-      ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
     `
   ));
+
+  setTimeout(() => {
+    if (stage !== "pea-cpr-cycle") return;
+
+    render(shell(
+      "ДВОХВИЛИННИЙ ЦИКЛ СЛР ЗАВЕРШЕНО",
+      "Потрібно повторно оцінити ритм.",
+      `
+        <div class="training-instruction">
+          Двохвилинний цикл СЛР завершено.
+        </div>
+
+        ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
+      `
+    ));
+  }, 120000);
 }
 function renderCareActions() {
   stage = "care";
