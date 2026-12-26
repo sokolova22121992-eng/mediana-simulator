@@ -2036,10 +2036,6 @@ const startShiftBtn =
   document.getElementById("startShiftBtn");
 
 startShiftBtn.addEventListener("click", () => {
-  const { scenario } = getNextScenario();
-
-  activeScenario = scenario;
-
   welcomeScreen.hidden = true;
 
   simulator.classList.add("active");
@@ -2048,9 +2044,11 @@ startShiftBtn.addEventListener("click", () => {
   setEditing(false);
   completedScreen.setEditorEnabled(false);
 
-  training.start({
-    scenario: activeScenario
-  });
+  // Отримуємо сценарій поточного виклику
+  activeScenario = getNextScenario();
+
+  // Запускаємо клінічний тренінг
+  training.start();
 });
 </script>
 
