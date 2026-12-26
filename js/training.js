@@ -238,10 +238,10 @@ let peaCprStartedAt = null;
     `;
   }
 
-  function shell(title, description, content) {
-    return `
-      <div class="training-header">
-        <div class="training-title">${escapeHtml(title)}</div>
+ function shell(title, description, content, titleStyle = "") {
+  return `
+    <div class="training-header">
+      <div class="training-title" style="${titleStyle}">${escapeHtml(title)}</div>
         ${description
           ? `<div class="training-description">${escapeHtml(description)}</div>`
           : ""}
@@ -828,7 +828,7 @@ function renderPeaExplanation() {
   });
 
   render(shell(
-    "БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ",
+    "ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ",
     "Організований ритм без пульсу — БЕА.",
     `
       <div class="training-instruction" style="
@@ -842,14 +842,9 @@ function renderPeaExplanation() {
 
         <br><br>
 
-        <strong style="
-          display:block;
-          color:#ff4d4f;
-          font-size:17px;
-          font-weight:900;
-        ">
-          ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ
-        </strong>
+         <div>
+    БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ
+  </div>
 
         <br>
 
@@ -860,7 +855,8 @@ function renderPeaExplanation() {
       </div>
 
       ${button("pea-continue", "НАСТУПНА ДІЯ")}
-    `
+    `,
+    "color:#ff4d4f; font-size:28px; font-weight:900;"
   ));
 
   container.querySelector(
