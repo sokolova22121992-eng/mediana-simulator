@@ -697,17 +697,13 @@ function renderAsystoleExplanation() {
 
   render(shell(
     "АСИСТОЛІЯ",
-    "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
+    "НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ",
     `
-      <div class="training-instruction" style="
-        padding:10px 14px;
-        font-size:13px;
-        line-height:1.35;
-      ">
-        Асистолія — єдиний ритм, при якому відсутня
-        електрична активність серця.
-
-        <br><br>
+      <div class="training-instruction asystole-info">
+        <div>
+          Асистолія — відсутність визначуваної електричної
+          активності шлуночків.
+        </div>
 
         <strong>
           Негайно розпочніть компресії грудної клітки
@@ -715,15 +711,11 @@ function renderAsystoleExplanation() {
         </strong>
       </div>
 
-      <div class="training-instruction" style="
-        padding:9px 14px;
-        font-size:14px;
-        font-weight:800;
-      ">
-        АСИСТОЛІЯ. ЯКА НАСТУПНА ДІЯ?
+      <div class="training-instruction asystole-question">
+        ЯКА НАСТУПНА ДІЯ?
       </div>
 
-      <div class="training-options" style="gap:6px;">
+      <div class="training-options asystole-options">
         ${button("asystole-answer-pulse", "ПЕРЕВІРИТИ ЦЕНТРАЛЬНИЙ ПУЛЬС")}
         ${button("asystole-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
         ${button("asystole-answer-iv-adrenaline", "В/В ДОСТУП І АДРЕНАЛІН 1 МГ")}
@@ -732,12 +724,44 @@ function renderAsystoleExplanation() {
     `
   ));
 
-  container.querySelectorAll(".training-options .training-button")
-    .forEach(button => {
-      button.style.minHeight = "38px";
-      button.style.padding = "7px 11px";
+  const panel = container.querySelector(".training-panel");
+  const header = container.querySelector(".training-header");
+  const info = container.querySelector(".asystole-info");
+  const question = container.querySelector(".asystole-question");
+  const options = container.querySelector(".asystole-options");
+
+  if (panel) panel.style.padding = "8px 14px";
+
+  if (header) {
+    header.style.marginBottom = "8px";
+    header.style.paddingBottom = "8px";
+  }
+
+  if (info) {
+    info.style.padding = "10px 14px";
+    info.style.fontSize = "14px";
+    info.style.lineHeight = "1.35";
+    info.style.display = "grid";
+    info.style.gap = "8px";
+  }
+
+  if (question) {
+    question.style.padding = "9px 14px";
+    question.style.margin = "8px 0";
+    question.style.fontSize = "14px";
+    question.style.lineHeight = "1.3";
+    question.style.fontWeight = "900";
+  }
+
+  if (options) {
+    options.style.gap = "6px";
+
+    options.querySelectorAll(".training-button").forEach(button => {
+      button.style.minHeight = "40px";
+      button.style.padding = "7px 12px";
       button.style.fontSize = "12px";
     });
+  }
 }
 // ======================================
 // АСИСТОЛІЯ — НАСТУПНА ДІЯ
@@ -760,8 +784,22 @@ function renderAsystoleNextAction() {
   ));
 }
 
-  function handleAsystoleNextAction(answer) {
+ function handleAsystoleNextAction(answer) {
   if (stage !== "asystole-next-action") return;
+
+  const explanations = {
+    pulse:
+      "При асистолії ефективного серцевого викиду немає, тому центральний пульс відсутній. Не витрачайте час на повторну перевірку пульсу. Негайно продовжуйте СЛР.",
+
+    defibrillation:
+      "Дефібриляція показана при фібриляції шлуночків та шлуночковій тахікардії без пульсу. Асистолія — недефібриляційний ритм. Розряд не усуне асистолію. Продовжуйте СЛР.",
+
+    amiodarone:
+      "Аміодарон 300 мг показаний при фібриляції шлуночків або шлуночковій тахікардії без пульсу, що зберігаються після третього розряду. При асистолії аміодарон не застосовується.",
+
+    cardioversion:
+      "Синхронізована кардіоверсія застосовується при певних тахіаритміях із пульсом. При асистолії немає організованої електричної активності, яку можна синхронізувати. Кардіоверсія не показана."
+  };
 
   if (answer !== "iv-adrenaline") {
     record("asystole-next-action", false, {
@@ -770,8 +808,18 @@ function renderAsystoleNextAction() {
     });
 
     showHint(
-      "При асистолії дефібриляція, кардіоверсія та аміодарон не показані. Забезпечте в/в або в/к доступ та введіть адреналін 1 мг."
+      explanations[answer] || "Ця дія не показана при асистолії."
     );
+
+    const feedback = container.querySelector(".training-feedback");
+
+    if (feedback) {
+      feedback.style.padding = "10px 14px";
+      feedback.style.marginTop = "8px";
+      feedback.style.fontSize = "14px";
+      feedback.style.lineHeight = "1.35";
+      feedback.style.borderRadius = "10px";
+    }
 
     return;
   }
