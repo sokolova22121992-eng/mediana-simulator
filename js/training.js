@@ -1090,7 +1090,7 @@ function renderVtPulselessAction() {
   });
 
   render(shell(
-    "ПУЛЬС ВІДСУТНІЙ",
+    '<span style="color:#ff4d4f;">ПУЛЬС ВІДСУТНІЙ</span>',
     "ШТ без пульсу. НАСТУПНА ДІЯ?",
     `
       <div class="training-options">
