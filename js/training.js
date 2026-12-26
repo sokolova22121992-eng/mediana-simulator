@@ -664,6 +664,7 @@ function renderSinusImmediateAction() {
         ${button("sinus-action-iv", "ВСТАНОВИТИ В/В ДОСТУП")}
         ${button("sinus-action-adrenaline", "АДРЕНАЛІН 1 МГ")}
         ${button("sinus-action-pulse", "ПЕРЕВІРИТИ ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ")}
+        ${button("sinus-action-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
       </div>
     `
   ));
@@ -677,8 +678,9 @@ function handleSinusImmediateAction(action) {
     });
 
     showHint(
-      "При організованому ритмі необхідно спочатку перевірити наявність центрального пульсу."
-    );
+      showHint(
+  "Організований ритм — це впорядкована електрична активність серця, яка потенційно може забезпечувати ефективні скорочення міокарда та серцевий викид. Сам вигляд організованого ритму не дозволяє визначити, що відбулось відновлення спонтанного кровообігу. Яка дія повинна бути найшвидше виконана?"
+);
 
     return;
   }
@@ -1509,6 +1511,10 @@ case "sinus-action-adrenaline":
 
 case "sinus-action-pulse":
   handleSinusImmediateAction("pulse");
+  break;
+
+        case "sinus-action-defibrillation":
+  handleSinusImmediateAction("defibrillation");
   break;
 
 case "pea-continue":
