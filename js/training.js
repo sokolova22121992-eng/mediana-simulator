@@ -615,7 +615,7 @@ function renderDefibRhythmQuestion() {
     "ФІБРИЛЯЦІЯ ШЛУНОЧКІВ",
     "Яка наступна дія?",
     `
-      <div class="training-options">
+      <div class="training-options defib-options">
         ${button("defib-answer-pulse", "ПЕРЕВІРКА ПУЛЬСУ")}
         ${button("defib-answer-shock", "ДЕФІБРИЛЯЦІЯ")}
         ${button("defib-answer-amiodarone", "АМІОДАРОН")}
@@ -623,6 +623,29 @@ function renderDefibRhythmQuestion() {
       </div>
     `
   ));
+
+  const panel = container.querySelector(".training-panel");
+  const header = container.querySelector(".training-header");
+  const options = container.querySelector(".defib-options");
+
+  if (panel) {
+    panel.style.padding = "10px 14px";
+  }
+
+  if (header) {
+    header.style.marginBottom = "8px";
+    header.style.paddingBottom = "8px";
+  }
+
+  if (options) {
+    options.style.gap = "7px";
+
+    options.querySelectorAll(".training-button").forEach(button => {
+      button.style.minHeight = "52px";
+      button.style.padding = "9px 14px";
+      button.style.fontSize = "14px";
+    });
+  }
 }
 
 function handleDefibRhythmAnswer(answer) {
@@ -633,6 +656,19 @@ function handleDefibRhythmAnswer(answer) {
     showHint(
       "При фібриляції шлуночків пульс на центральних артеріях не перевіряють, оскільки хаотична електрична активність шлуночків не забезпечує ефективного серцевого викиду та формування пульсової хвилі."
     );
+
+    const feedback = container.querySelector(".training-feedback");
+
+    if (feedback) {
+      feedback.style.padding = "8px 12px";
+      feedback.style.marginTop = "7px";
+      feedback.style.fontSize = "13px";
+      feedback.style.lineHeight = "1.3";
+      feedback.style.borderRadius = "8px";
+    }
+
+    return;
+  }
 
     return;
   }
@@ -656,7 +692,7 @@ function handleDefibRhythmAnswer(answer) {
   });
 
   showHint(
-    "При фібриляції шлуночків першочерговою дією є дефібриляція."
+    "Медикаменти не є першочерговою дією при фібриляції шлуночків."
   );
 }
   // ======================================
@@ -938,7 +974,7 @@ function renderPeaNextAction() {
     "БЕЗПУЛЬСОВА ЕЛЕКТРИЧНА АКТИВНІСТЬ",
     "Що потрібно робити наступним кроком?",
     `
-      <div class="training-options">
+      <div class="training-options pea-options">
         ${button("pea-answer-iv-adrenaline", "В/В ДОСТУП ТА АДРЕНАЛІН 1 МГ")}
         ${button("pea-answer-defibrillation", "ДЕФІБРИЛЯЦІЯ")}
         ${button("pea-answer-cardioversion", "КАРДІОВЕРСІЯ")}
@@ -946,6 +982,29 @@ function renderPeaNextAction() {
       </div>
     `
   ));
+
+  const panel = container.querySelector(".training-panel");
+  const header = container.querySelector(".training-header");
+  const options = container.querySelector(".pea-options");
+
+  if (panel) {
+    panel.style.padding = "10px 14px";
+  }
+
+  if (header) {
+    header.style.marginBottom = "8px";
+    header.style.paddingBottom = "8px";
+  }
+
+  if (options) {
+    options.style.gap = "6px";
+
+    options.querySelectorAll(".training-button").forEach(button => {
+      button.style.minHeight = "42px";
+      button.style.padding = "7px 12px";
+      button.style.fontSize = "13px";
+    });
+  }
 }
 
 function handlePeaNextAction(answer) {
@@ -968,12 +1027,22 @@ function handlePeaNextAction(answer) {
         "Перша доза аміодарону під час СЛР застосовується після третьої дефібриляції при дефібриляційному ритмі. При БЕА аміодарон не показаний."
     };
 
-    showHint(
-      explanations[answer] ||
-      "При БЕА необхідно забезпечити судинний доступ та ввести адреналін 1 мг."
-    );
+   showHint(
+  explanations[answer] ||
+  "При БЕА необхідно забезпечити судинний доступ та ввести адреналін 1 мг."
+);
 
-    return;
+const feedback = container.querySelector(".training-feedback");
+
+if (feedback) {
+  feedback.style.padding = "8px 12px";
+  feedback.style.marginTop = "7px";
+  feedback.style.fontSize = "13px";
+  feedback.style.lineHeight = "1.3";
+  feedback.style.borderRadius = "8px";
+}
+
+return;
   }
 
   record("pea-next-action", true, {
@@ -1043,7 +1112,9 @@ function handleVtPulselessAction(action) {
       expected: "shock"
     });
 
-    showHint("Неправильно. При ШТ без пульсу наступна дія — дефібриляція.");
+    showHint(
+  "При шлуночковій тахікардії без пульсу відсутній ефективний серцевий викид. Але медикаменти не є першою лінією в лікуванні в цьому випадку."
+);
     return;
   }
 
@@ -1079,11 +1150,11 @@ function renderPeaCprCycle() {
   stage = "pea-cpr-cycle";
 
   render(shell(
-    "ДВОХВИЛИННИЙ ЦИКЛ СЛР",
+    "ЦИКЛ СЛР",
     "БЕА — НЕДЕФІБРИЛЯЦІЙНИЙ РИТМ.",
     `
       <div class="training-instruction">
-        <strong>Продовжуйте СЛР протягом 2 хвилин.</strong>
+        <strong>Продовжуйте СЛР.</strong>
 
         <br><br>
 
@@ -1099,24 +1170,10 @@ function renderPeaCprCycle() {
 
         Дефібриляція не показана.
       </div>
+
+      ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
     `
   ));
-
-  setTimeout(() => {
-    if (stage !== "pea-cpr-cycle") return;
-
-    render(shell(
-      "ДВОХВИЛИННИЙ ЦИКЛ СЛР ЗАВЕРШЕНО",
-      "Потрібно повторно оцінити ритм.",
-      `
-        <div class="training-instruction">
-          Двохвилинний цикл СЛР завершено.
-        </div>
-
-        ${button("pea-reassess", "ОЦІНИТИ РИТМ")}
-      `
-    ));
-  }, 120000);
 }
 function renderCareActions() {
   stage = "care";
@@ -1258,9 +1315,9 @@ function renderCareActions() {
       <div class="training-action-list" style="
         display:flex;
         flex-direction:column;
-        gap:7px;
+        gap:5px;
       ">
-        ${button("apply-gel", "ПІДТВЕРДИТИ КОНТАКТ ЕЛЕКТРОДІВ")}
+        ${button("apply-gel", "ВИКОРИСТАТИ ГЕЛЬ ТА ПІДТВЕРДИТИ КОНТАКТ ЕЛЕКТРОДІВ")}
         ${button("move-oxygen", "ВІДВЕСТИ КИСЕНЬ")}
         ${button("confirm-safety", "ПІДТВЕРДИТИ БЕЗПЕКУ")}
         ${button("continue-energy", "ПЕРЕЙТИ ДО ВИБОРУ ЕНЕРГІЇ")}
@@ -1270,9 +1327,9 @@ function renderCareActions() {
 
   container.querySelectorAll(".training-action-list .training-button")
     .forEach(button => {
-      button.style.minHeight = "44px";
-      button.style.padding = "9px 14px";
-      button.style.fontSize = "14px";
+     button.style.minHeight = "38px";
+button.style.padding = "7px 11px";
+button.style.fontSize = "12px";
     });
 }
  function applyGel() {
