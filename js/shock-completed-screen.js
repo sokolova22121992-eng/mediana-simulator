@@ -1139,7 +1139,7 @@ function setMedianaChargeActive(active) {
   syncCounterVisibility();
   syncEditorPanel();
 }
- function setMedianaShockActive(active) {
+function setMedianaShockActive(active) {
   medianaShockActive = Boolean(active);
 
   counterScreen = medianaShockActive
@@ -1152,20 +1152,4 @@ function setMedianaChargeActive(active) {
 
   syncCounterVisibility();
   syncEditorPanel();
-}
- return {
-  show,
-  hide,
-  destroy,
-  setEditorEnabled,
-  setManualMode,
-  setMedianaChargeActive,
-   setMedianaShockActive,
-
-    getShockCount: () => shockCount,
-
-    getSelectedEnergy: () => selectedEnergy,
-
-    getLayout: () => cloneLayout(layout)
-  };
 }
