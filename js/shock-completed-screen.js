@@ -1153,3 +1153,17 @@ function setMedianaShockActive(active) {
   syncCounterVisibility();
   syncEditorPanel();
 }
+    return {
+    show,
+    hide,
+    destroy,
+    setEditorEnabled,
+    setManualMode,
+    setMedianaChargeActive,
+    setMedianaShockActive,
+
+    getShockCount: () => shockCount,
+    getSelectedEnergy: () => selectedEnergy,
+    getLayout: () => cloneLayout(layout)
+  };
+}
