@@ -1124,21 +1124,34 @@ function handleVtPulselessAction(action) {
   // --------------------------------------------------
 
   function requiresAdrenalineNow() {
-    if (
-      currentRhythm?.category !== "sinus" &&
-      currentRhythm?.category !== "asystole"
-    ) {
-      return false;
-    }
+  // Першу дозу можна ввести лише після забезпечення доступу.
+  if (!ivEstablished) return false;
 
-    if (lastAdrenalineAt === null) {
-      return true;
-    }
-
+  // Після першої дози інтервал 4 хвилини діє
+  // незалежно від поточного ритму.
+  if (lastAdrenalineAt !== null) {
     return now() - lastAdrenalineAt >= 240;
   }
 
+  // Перша доза при БЕА та асистолії.
+  if (
+    currentRhythm?.category === "asystole" ||
+    currentRhythm?.category === "sinus"
+  ) {
+    return true;
+  }
 
+  // Перша доза при ФШ та ШТ без пульсу —
+  // тільки після третього фактично виконаного розряду.
+  if (
+    currentRhythm?.category === "vf" ||
+    currentRhythm?.category === "vt"
+  ) {
+    return shockCount >= 3;
+  }
+
+  return false;
+}
   // ======================================
 // БЕА — НАСТУПНА ДІЯ ТА ЦИКЛ СЛР
 // ======================================
