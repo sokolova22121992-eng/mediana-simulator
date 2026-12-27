@@ -1076,7 +1076,8 @@ for (const id of EDITABLE_IDS) {
       }
 
       setEditing(null);
-    } else if (!visible && elements.manualCounter && shockCount > 0) {
+   } else if (!visible && elements.manualCounter && shockCount > 0) {
+  applyPosition("manualCounter");
   elements.manualCounter.style.display = "flex";
 } else if (elements.manualCounter) {
   elements.manualCounter.style.display = "none";
