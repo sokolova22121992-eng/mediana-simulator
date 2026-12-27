@@ -240,9 +240,11 @@ export function createChargeControl({
   // КООРДИНАТИ
   // --------------------------------------------------
 
-  function applyPosition(id) {
+ function applyPosition(id) {
   const element = elements[id];
   const p = positions[id];
+
+  if (!element || !p) return;
 
   element.style.left = p.x + "%";
   element.style.top = p.y + "%";
@@ -252,15 +254,13 @@ export function createChargeControl({
   if (id === "mainEnergy" || id === "smallEnergy") {
     const rect = deviceWrap.getBoundingClientRect();
 
-    const frameWidth = rect.width * p.width / 100;
+    if (!rect.width || !rect.height) return;
+
     const frameHeight = rect.height * p.height / 100;
 
     const fontSize = Math.max(
-      4,
-      Math.min(
-        frameHeight * 0.8,
-        frameWidth / 5
-      )
+      8,
+      frameHeight * 0.8
     );
 
     element.style.setProperty(
@@ -270,7 +270,6 @@ export function createChargeControl({
     );
   }
 }
-
 
   function updateCoordinatePanel(id) {
     if (!coordinatePanel) return;
