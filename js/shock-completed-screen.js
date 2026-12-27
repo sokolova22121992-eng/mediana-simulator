@@ -299,13 +299,13 @@ function applyPosition(id) {
       id === "consumedEnergy"
     ) {
       // Помірний розмір цифр для екрана SHOCK COMPLETED.
-      fontSize = Math.min(
-        24,
-        Math.max(
-          14,
-          rect.height * p.height / 100 * 0.9
-        )
-      );
+     fontSize = Math.min(
+  24,
+  Math.max(
+    14,
+    rect.height * p.height / 100 * 0.75
+  )
+);
     } else {
       fontSize = Math.max(
         4,
