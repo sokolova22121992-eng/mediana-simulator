@@ -303,7 +303,7 @@ function applyPosition(id) {
   24,
   Math.max(
     14,
-    rect.height * p.height / 100 * 0.60
+    rect.height * p.height / 100 * 0.5
   )
 );
     } else {
