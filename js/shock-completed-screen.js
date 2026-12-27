@@ -294,10 +294,10 @@ function applyPosition(id) {
         4,
         rect.height * p.height / 100 * 4.5
       );
-             } else if (id === "medianaShockCounter") {
+  } else if (id === "medianaShockCounter") {
   fontSize = Math.max(
     4,
-    rect.height * p.height / 100 * 1.8
+    rect.height * p.height / 100 * 3.6
   );
 } else if (
   id === "shockCount" ||
