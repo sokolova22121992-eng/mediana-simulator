@@ -294,15 +294,17 @@ function applyPosition(id) {
         4,
         rect.height * p.height / 100 * 2.5
       );
-           } else if (
+              } else if (
       id === "shockCount" ||
       id === "consumedEnergy"
     ) {
-      // Збільшений розмір цифр на екрані SHOCK COMPLETED.
-      // Мінімум 20 px, щоб значення залишалися читабельними.
-      fontSize = Math.max(
-        20,
-        rect.height * p.height / 100 * 2.5
+      // Помірний розмір цифр для екрана SHOCK COMPLETED.
+      fontSize = Math.min(
+        24,
+        Math.max(
+          14,
+          rect.height * p.height / 100 * 0.9
+        )
       );
     } else {
       fontSize = Math.max(
