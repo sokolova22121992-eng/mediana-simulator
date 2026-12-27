@@ -281,14 +281,11 @@ function applyPosition(id) {
     let fontSize;
 
     if (id === "manualCounter") {
-      fontSize = Math.max(
-        4,
-        Math.min(
-          rect.height * p.height / 100 * 0.75,
-          rect.width * p.width / 100 * 1.5
-        )
-      );
-    } else if (id === "completedCounter") {
+  fontSize = Math.max(
+    4,
+    rect.height * p.height / 100 * 3.6
+  );
+} else if (id === "completedCounter") {
       // Збільшений розмір цифри на екрані «Шок виконано»
       fontSize = Math.max(
         4,
