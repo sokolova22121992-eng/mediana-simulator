@@ -294,10 +294,15 @@ function applyPosition(id) {
         4,
         rect.height * p.height / 100 * 4.5
       );
-              } else if (
-      id === "shockCount" ||
-      id === "consumedEnergy"
-    ) {
+             } else if (id === "medianaShockCounter") {
+  fontSize = Math.max(
+    4,
+    rect.height * p.height / 100 * 1.8
+  );
+} else if (
+  id === "shockCount" ||
+  id === "consumedEnergy"
+) {
       // Помірний розмір цифр для екрана SHOCK COMPLETED.
      fontSize = Math.min(
   24,
