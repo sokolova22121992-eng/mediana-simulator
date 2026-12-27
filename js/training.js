@@ -1086,7 +1086,7 @@ function renderVtPulselessAction() {
   });
 
   render(shell(
-    '<span style="color:#ff4d4f;">ПУЛЬС ВІДСУТНІЙ</span>',
+  "ПУЛЬС НА ЦЕНТРАЛЬНІЙ АРТЕРІЇ ВІДСУТНІЙ",
     "ШТ без пульсу. НАСТУПНА ДІЯ?",
     `
       <div class="training-options">
@@ -1094,7 +1094,8 @@ function renderVtPulselessAction() {
         ${button("vt-pulseless-amiodarone", "АМІОДАРОН")}
         ${button("vt-pulseless-adrenaline", "АДРЕНАЛІН")}
       </div>
-    `
+      `,
+    "color:#ff4d4f; font-size:28px; font-weight:900;"
   ));
 }
 
@@ -1185,6 +1186,20 @@ function renderCareActions() {
   stage = "care";
 
   const needsAdrenaline = requiresAdrenalineNow();
+  if (lastAdrenalineAt !== null) {
+  const remainingSeconds = Math.max(
+    0,
+    240 - (now() - lastAdrenalineAt)
+  );
+
+  if (remainingSeconds > 0) {
+    setTimeout(() => {
+      if (active && stage === "post-shock") {
+        renderPostShock();
+      }
+    }, remainingSeconds * 1000);
+  }
+}
 
   const elapsed = Math.max(0, now() - roundStartedAt);
   const remainingMs = Math.max(0, 120000 - elapsed);
@@ -1288,7 +1303,8 @@ function renderCareActions() {
     return;
   }
 
-  // Фіксуємо час фактичного введення.
+  const previousStage = stage;
+
   lastAdrenalineAt = now();
 
   record("adrenaline", true, {
@@ -1299,12 +1315,12 @@ function renderCareActions() {
 
   showSuccess("Введення адреналіну 1 мг зафіксовано.");
 
-  // Повертаємо користувача до відповідної гілки.
-  if (
-    currentRhythm?.category === "vf" ||
-    currentRhythm?.category === "vt"
-  ) {
+  if (previousStage === "post-shock") {
     renderPostShock();
+  } else if (previousStage === "pea-cpr-cycle") {
+    renderPeaCprCycle();
+  } else if (previousStage === "asystole-cpr-cycle") {
+    renderAsystoleCprCycle();
   } else {
     renderCareActions();
   }
