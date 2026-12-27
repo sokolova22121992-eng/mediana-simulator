@@ -294,16 +294,15 @@ function applyPosition(id) {
         4,
         rect.height * p.height / 100 * 2.5
       );
-    } else if (
+        } else if (
       id === "shockCount" ||
       id === "consumedEnergy"
     ) {
+      // Розмір цифр визначаємо за висотою рамки.
+      // Не обмежуємо шрифт вузькою шириною.
       fontSize = Math.max(
-        4,
-        Math.min(
-          rect.height * p.height / 100 * 1.35,
-          rect.width * p.width / 100 / 2.5
-        )
+        8,
+        rect.height * p.height / 100 * 1.35
       );
     } else {
       fontSize = Math.max(
@@ -1008,11 +1007,16 @@ for (const id of [
     shockCount += 1;
     visible = true;
 
-      for (const id of EDITABLE_IDS) {
+          for (const id of EDITABLE_IDS) {
       if (!COUNTER_IDS.includes(id)) {
         elements[id].style.display = "flex";
       }
     }
+
+    // Перераховуємо розмір цифр після показу екрана.
+    // Координати та розміри рамок не змінюються.
+    applyPosition("shockCount");
+    applyPosition("consumedEnergy");
 
     syncCounterVisibility();
     renderValues();
