@@ -852,7 +852,7 @@ function renderAsystoleNextAction() {
       "Аміодарон 300 мг показаний при фібриляції шлуночків або шлуночковій тахікардії без пульсу, що зберігаються після третього розряду. При асистолії аміодарон не застосовується.",
 
     cardioversion:
-      "Синхронізована кардіоверсія застосовується при певних тахіаритміях із пульсом. При асистолії немає організованої електричної активності, яку можна синхронізувати. Кардіоверсія не показана."
+      "Синхронізована кардіоверсія застосовується при певних тахіаритміях із пульсом. При асистолії кардіоверсія не показана."
   };
 
   if (answer !== "iv-adrenaline") {
@@ -865,22 +865,20 @@ function renderAsystoleNextAction() {
       explanations[answer] || "Ця дія не показана при асистолії."
     );
 
-    const feedback = container.querySelector(".training-feedback");
-
-    if (feedback) {
-      feedback.style.padding = "10px 14px";
-      feedback.style.marginTop = "8px";
-      feedback.style.fontSize = "14px";
-      feedback.style.lineHeight = "1.35";
-      feedback.style.borderRadius = "10px";
-    }
-
     return;
   }
 
   record("asystole-next-action", true, {
     selected: "iv-adrenaline"
   });
+
+  // Фіксуємо забезпечення судинного доступу.
+  ivEstablished = true;
+  record("iv", true);
+
+  // Фіксуємо першу дозу адреналіну 1 мг.
+  lastAdrenalineAt = now();
+  record("adrenaline", true, { dose: "1 mg" });
 
   peaCprStartedAt = now();
   renderAsystoleCprCycle();
@@ -1015,36 +1013,34 @@ function handlePeaNextAction(answer) {
 
     const explanations = {
       defibrillation:
-        "БЕА — це недефібриляційний ритм, тому дефібриляції не потребує. Продовжуйте СЛР та виконайте необхідні дії.",
+        "БЕА — це недефібриляційний ритм, тому дефібриляція не показана. Продовжуйте СЛР.",
 
       cardioversion:
-        "Кардіоверсія проводиться при тахіаритміях із пульсом, що супроводжуються гемодинамічною нестабільністю. При БЕА кардіоверсія не показана.",
+        "Кардіоверсія проводиться при певних тахіаритміях із пульсом. При БЕА вона не показана.",
 
       amiodarone:
-        "Перша доза аміодарону під час СЛР застосовується після третьої дефібриляції при дефібриляційному ритмі. При БЕА аміодарон не показаний."
+        "Аміодарон застосовується при дефібриляційних ритмах. При БЕА він не показаний."
     };
 
-   showHint(
-  explanations[answer] ||
-  "При БЕА необхідно забезпечити судинний доступ та ввести адреналін 1 мг."
-);
+    showHint(
+      explanations[answer] ||
+      "При БЕА необхідно забезпечити судинний доступ та ввести адреналін 1 мг."
+    );
 
-const feedback = container.querySelector(".training-feedback");
-
-if (feedback) {
-  feedback.style.padding = "8px 12px";
-  feedback.style.marginTop = "7px";
-  feedback.style.fontSize = "13px";
-  feedback.style.lineHeight = "1.3";
-  feedback.style.borderRadius = "8px";
-}
-
-return;
+    return;
   }
 
   record("pea-next-action", true, {
     selected: "iv-adrenaline"
   });
+
+  // Фіксуємо забезпечення судинного доступу.
+  ivEstablished = true;
+  record("iv", true);
+
+  // Фіксуємо першу дозу адреналіну 1 мг.
+  lastAdrenalineAt = now();
+  record("adrenaline", true, { dose: "1 mg" });
 
   peaCprStartedAt = now();
   renderPeaCprCycle();
@@ -1264,15 +1260,23 @@ function renderCareActions() {
   ));
 }
 
-  function establishIV() {
-    if (ivEstablished) return;
+ function establishIV() {
+  if (ivEstablished) return;
 
-    ivEstablished = true;
-    record("iv", true);
-    showSuccess("Доступ підтверджено.");
+  ivEstablished = true;
+  record("iv", true);
+
+  showSuccess("Доступ підтверджено.");
+
+  if (
+    currentRhythm?.category === "vf" ||
+    currentRhythm?.category === "vt"
+  ) {
+    renderPostShock();
+  } else {
     renderCareActions();
   }
-
+}
   function giveAdrenaline() {
     if (!requiresAdrenalineNow()) {
       showHint("Час наступного введення ще не настав.");
@@ -1492,7 +1496,51 @@ button.style.fontSize = "12px";
 
     showHint("Виконайте розряд фізичною кнопкою SHOCK на MEDIANA D500.");
   }
+function renderPostShock() {
+  stage = "post-shock";
 
+  const needsAdrenaline = requiresAdrenalineNow();
+
+  render(shell(
+    "РОЗРЯД ВИКОНАНО",
+    `Виконано розрядів: ${shockCount}.`,
+    `
+      <div class="training-instruction">
+        Продовжуйте СЛР під час двохвилинного циклу.
+      </div>
+
+      <div class="training-action-list">
+        <div>
+          <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
+          <p style="margin:4px 0;font-size:13px;">
+            ${ivEstablished ? "Виконано" : "Не виконано"}
+          </p>
+          ${!ivEstablished
+            ? button("establish-iv", "ПІДТВЕРДИТИ ДОСТУП")
+            : ""}
+        </div>
+
+        <div>
+          <strong>Адреналін 1 мг</strong>
+          <p style="margin:4px 0;font-size:13px;">
+            ${needsAdrenaline
+              ? "Показане введення."
+              : lastAdrenalineAt === null
+                ? "Перша доза — після третього розряду та забезпечення доступу."
+                : "Наступна доза — через 4 хвилини після попередньої."}
+          </p>
+
+          ${needsAdrenaline
+            ? button("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
+            : ""}
+        </div>
+      </div>
+
+      ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
+    `
+  ));
+}
+  
 function shockCompleted() {
   if (!active) return;
 
@@ -1503,21 +1551,8 @@ function shockCompleted() {
     shockCount
   });
 
-  stage = "post-shock";
-
-  render(shell(
-    "РОЗРЯД ВИКОНАНО",
-    `Виконано розрядів: ${shockCount}.`,
-    `
-      <div class="training-instruction">
-        Подумайте про наступні дії під час двохвилинного циклу СЛР.
-      </div>
-
-      ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
-    `
-  ));
+  renderPostShock();
 }
-
   // --------------------------------------------------
   // ЗАВЕРШЕННЯ ТА ПОВТОРНА ОЦІНКА
   // --------------------------------------------------
