@@ -283,7 +283,7 @@ function applyPosition(id) {
     if (id === "manualCounter") {
   fontSize = Math.max(
     4,
-    rect.height * p.height / 100 * 3.6
+    rect.height * p.height / 100 * 5
   );
 } else if (id === "completedCounter") {
       // Збільшений розмір цифри на екрані «Шок виконано»
