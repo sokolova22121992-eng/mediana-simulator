@@ -1277,24 +1277,38 @@ function renderCareActions() {
     renderCareActions();
   }
 }
-  function giveAdrenaline() {
-    if (!requiresAdrenalineNow()) {
-      showHint("Час наступного введення ще не настав.");
-      return;
-    }
-
-    if (!ivEstablished) {
-      showHint("Спочатку забезпечте внутрішньовенний або внутрішньокістковий доступ.");
-      return;
-    }
-
-    lastAdrenalineAt = now();
-    record("adrenaline", true, { dose: "1 mg" });
-
-    showSuccess("Введення адреналіну 1 мг зафіксовано.");
-    renderCareActions();
+ function giveAdrenaline() {
+  if (!requiresAdrenalineNow()) {
+    showHint("Час наступного введення адреналіну ще не настав.");
+    return;
   }
 
+  if (!ivEstablished) {
+    showHint("Спочатку забезпечте внутрішньовенний або внутрішньокістковий доступ.");
+    return;
+  }
+
+  // Фіксуємо час фактичного введення.
+  lastAdrenalineAt = now();
+
+  record("adrenaline", true, {
+    dose: "1 mg",
+    rhythm: currentRhythm?.category,
+    shockCount
+  });
+
+  showSuccess("Введення адреналіну 1 мг зафіксовано.");
+
+  // Повертаємо користувача до відповідної гілки.
+  if (
+    currentRhythm?.category === "vf" ||
+    currentRhythm?.category === "vt"
+  ) {
+    renderPostShock();
+  } else {
+    renderCareActions();
+  }
+}
   function completeCare() {
   const elapsed = Math.max(0, now() - roundStartedAt);
 
