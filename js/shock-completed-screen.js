@@ -1146,6 +1146,10 @@ function setMedianaChargeActive(active) {
     ? "medianaShockCounter"
     : "manualCounter";
 
+  if (medianaShockActive) {
+    applyPosition("medianaShockCounter");
+  }
+
   syncCounterVisibility();
   syncEditorPanel();
 }
