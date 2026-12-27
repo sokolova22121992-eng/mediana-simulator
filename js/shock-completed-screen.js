@@ -1051,8 +1051,9 @@ for (const id of EDITABLE_IDS) {
 }
 
     if (keepCounter && manualMode) {
-      elements.manualCounter.style.display = "flex";
-    }
+  applyPosition("manualCounter");
+  elements.manualCounter.style.display = "flex";
+}
 
     setEditing(null);
     syncEditorPanel();
