@@ -282,7 +282,7 @@ function applyPosition(id) {
 
     if (id === "manualCounter") {
   fontSize = Math.max(
-    4,
+    14,
     rect.height * p.height / 100 * 5
   );
 } else if (id === "completedCounter") {
