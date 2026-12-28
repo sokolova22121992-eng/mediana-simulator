@@ -1429,6 +1429,22 @@ function renderCareActions() {
     renderCareActions();
   }
 }
+
+  function giveAmiodarone() {
+  if (shockCount < 3) return;
+
+  if (actions.some(item => item.action === "amiodarone-after-third-shock")) {
+    return;
+  }
+
+  record("amiodarone-after-third-shock", true, {
+    dose: "300 mg",
+    shockCount
+  });
+
+  renderPostShock();
+}
+  
   function completeCare() {
   const elapsed = Math.max(0, now() - roundStartedAt);
 
@@ -1635,6 +1651,10 @@ function renderPostShock() {
 
   const needsAdrenaline = requiresAdrenalineNow();
 
+  const amiodaroneGiven = actions.some(
+    item => item.action === "amiodarone-after-third-shock"
+  );
+
   render(shell(
     "РОЗРЯД ВИКОНАНО",
     `Виконано розрядів: ${shockCount}.`,
@@ -1644,6 +1664,7 @@ function renderPostShock() {
       </div>
 
       <div class="training-action-list">
+
         <div>
           <strong>Внутрішньовенний / внутрішньокістковий доступ</strong>
           <p style="margin:4px 0;font-size:13px;">
@@ -1655,18 +1676,45 @@ function renderPostShock() {
         </div>
 
         <div>
-  <strong>Аміодарон 300 мг</strong>
-  <p style="margin:4px 0;font-size:13px;">
-    Перша доза — після третього розряду.
-  </p>
-</div>
+          <strong>Адреналін 1 мг</strong>
+          <p style="margin:4px 0;font-size:13px;">
+            ${needsAdrenaline
+              ? "Показане введення."
+              : lastAdrenalineAt === null
+                ? "Перша доза — після третього розряду та забезпечення доступу."
+                : "Наступна доза — через 4 хвилини після попередньої."}
+          </p>
+
+          ${needsAdrenaline
+            ? button("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
+            : ""}
+        </div>
+
+        <div>
+          <button
+            type="button"
+            class="training-button ${amiodaroneGiven ? "training-button-completed" : ""}"
+            data-training-action="give-amiodarone"
+            ${shockCount < 3 || amiodaroneGiven ? "disabled" : ""}
+            style="
+              width:100%;
+              opacity:${shockCount < 3 && !amiodaroneGiven ? "0.5" : "1"};
+              cursor:${shockCount < 3 || amiodaroneGiven ? "not-allowed" : "pointer"};
+            ">
+            АМІОДАРОН 300 МГ
+          </button>
+
+          <p style="margin:4px 0;font-size:13px;">
+            Перша доза — після третього розряду.
+          </p>
+        </div>
+
       </div>
 
       ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
     `
   ));
 }
-  
 function shockCompleted() {
   if (!active) return;
 
@@ -1928,6 +1976,10 @@ case "defib-answer-amiodarone":
       case "give-adrenaline":
         giveAdrenaline();
         break;
+
+        case "give-amiodarone":
+  giveAmiodarone();
+  break;
 
       case "complete-care":
         completeCare();
