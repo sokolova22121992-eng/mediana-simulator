@@ -949,6 +949,7 @@ setTimeout(() => {
     renderPeaCprCycle();
   }
 }, 2000);
+  }
  function handleAsystoleNextAction(answer) {
   if (stage !== "asystole-next-action") return;
 
