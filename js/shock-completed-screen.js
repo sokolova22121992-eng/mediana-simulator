@@ -236,7 +236,11 @@ let completionTimeout = null;
         width: DEFAULT_LAYOUT.medianaChargeCounter.width,
         height: DEFAULT_LAYOUT.medianaChargeCounter.height
       };
-
+result.manualCounter = {
+  ...result.manualCounter,
+  width: DEFAULT_LAYOUT.manualCounter.width,
+  height: DEFAULT_LAYOUT.manualCounter.height
+};
       return result;
 
     } catch {
