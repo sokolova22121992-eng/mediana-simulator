@@ -1741,11 +1741,11 @@ function renderFifthShockQuestion() {
     "РОЗРЯД ВИКОНАНО",
     "Виконано розрядів: 5",
     `
-      <div class="training-instruction">
+      <div class="training-instruction fifth-shock-question">
         Після п'ятого розряду. ЯКА ВАША НАСТУПНА ДІЯ?
       </div>
 
-      <div class="training-options">
+      <div class="training-options fifth-shock-options">
         ${button("fifth-shock-amiodarone-150", "АМІОДАРОН 150 МГ В/В")}
         ${button("fifth-shock-amiodarone-300", "АМІОДАРОН 300 МГ В/В")}
         ${button("fifth-shock-adrenaline-2", "АДРЕНАЛІН 2 МГ В/В")}
@@ -1753,8 +1753,37 @@ function renderFifthShockQuestion() {
       </div>
     `
   ));
-}
 
+  const panel = container.querySelector(".training-panel");
+  const header = container.querySelector(".training-header");
+  const question = container.querySelector(".fifth-shock-question");
+  const options = container.querySelector(".fifth-shock-options");
+
+  if (panel) panel.style.padding = "8px 12px";
+
+  if (header) {
+    header.style.marginBottom = "6px";
+    header.style.paddingBottom = "6px";
+  }
+
+  if (question) {
+    question.style.padding = "9px 12px";
+    question.style.margin = "4px 0";
+    question.style.fontSize = "13px";
+    question.style.lineHeight = "1.3";
+  }
+
+  if (options) {
+    options.style.gap = "6px";
+
+    options.querySelectorAll(".training-button").forEach(button => {
+      button.style.minHeight = "38px";
+      button.style.padding = "7px 11px";
+      button.style.fontSize = "13px";
+      button.style.lineHeight = "1.25";
+    });
+  }
+}
 function handleFifthShockAnswer(answer) {
   if (stage !== "fifth-shock-question") return;
 
