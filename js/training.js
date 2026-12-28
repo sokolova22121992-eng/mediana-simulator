@@ -1185,7 +1185,6 @@ function renderPeaCprCycle() {
 function renderCareActions() {
   stage = "care";
 
-  const needsAdrenaline = requiresAdrenalineNow();
   if (lastAdrenalineAt !== null) {
   const remainingSeconds = Math.max(
     0,
