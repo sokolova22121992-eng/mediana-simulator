@@ -166,6 +166,14 @@ let pendingAdrenalineRhythm = null;
     0 0 0 2px #35d87933,
     0 0 18px #35d87999 !important;
 }
+.training-button-alert {
+  background: #e53945 !important;
+  color: #ffffff !important;
+  border: 1px solid #ff7b83 !important;
+  box-shadow:
+    0 0 0 2px #e5394533,
+    0 0 18px #ff394999 !important;
+}
 
       .training-feedback {
         padding: 14px;
@@ -887,24 +895,32 @@ function handleAdrenalineIntervalAnswer(answer) {
     rhythm: pendingAdrenalineRhythm
   });
 
-  const panel = container.querySelector(".training-panel");
   const buttons = container.querySelectorAll(
     '[data-training-action^="adrenaline-interval-"]'
   );
 
+  const selectedButton = container.querySelector(
+    `[data-training-action="adrenaline-interval-${answer}"]`
+  );
+
   if (!correct) {
-    if (panel) {
-      panel.classList.add("training-interval-error");
+    if (selectedButton) {
+      selectedButton.classList.add("training-button-alert");
+      selectedButton.disabled = true;
     }
 
     buttons.forEach(button => {
-      button.disabled = true;
+      if (button !== selectedButton) {
+        button.disabled = true;
+      }
     });
 
     setTimeout(() => {
       if (stage !== "adrenaline-interval-check") return;
 
-      panel?.classList.remove("training-interval-error");
+      if (selectedButton) {
+        selectedButton.classList.remove("training-button-alert");
+      }
 
       buttons.forEach(button => {
         button.disabled = false;
@@ -912,10 +928,6 @@ function handleAdrenalineIntervalAnswer(answer) {
     }, 2000);
 
     return;
-  }
-
-  if (panel) {
-    panel.classList.add("training-interval-correct");
   }
 
   buttons.forEach(button => {
@@ -934,7 +946,6 @@ function handleAdrenalineIntervalAnswer(answer) {
     }
   }, 700);
 }
-  
  function handleAsystoleNextAction(answer) {
   if (stage !== "asystole-next-action") return;
 
@@ -1352,18 +1363,22 @@ function renderCareActions() {
             : ""}
         </div>
 
-        <div style="padding:8px 10px;">
-          <strong>Адреналін 1 мг</strong>
-          <p style="margin:4px 0;font-size:13px;">
-            ${needsAdrenaline
-              ? "Показане введення за алгоритмом."
-              : "Наступне введення — відповідно до інтервалу алгоритму."}
-          </p>
+       <div style="padding:8px 10px;">
+  <strong>Адреналін 1 мг</strong>
 
-          ${needsAdrenaline
-            ? compactButton("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
-            : ""}
-        </div>
+  <button
+    type="button"
+    class="training-button ${needsAdrenaline ? "training-button-alert" : ""}"
+    data-training-action="give-adrenaline"
+    ${!needsAdrenaline ? "disabled" : ""}
+    style="
+      width:100%;
+      opacity:${needsAdrenaline ? "1" : "0.5"};
+      cursor:${needsAdrenaline ? "pointer" : "not-allowed"};
+    ">
+    ВВЕСТИ АДРЕНАЛІН 1 МГ
+  </button>
+</div>
       </div>
 
       <div style="margin-top:10px;text-align:center;">
