@@ -67,7 +67,7 @@ let peaCprStartedAt = null;
 
   let ivEstablished = false;
   let lastAdrenalineAt = null;
-
+let pendingAdrenalineRhythm = null;
   const now = () =>
     Math.max(0, Number(getRuntimeSeconds()) || 0);
 
@@ -172,7 +172,17 @@ let peaCprStartedAt = null;
         border-radius: 10px;
         line-height: 1.5;
       }
+.training-interval-error {
+  background: #5a2025 !important;
+  border: 2px solid #ff4d4f !important;
+  box-shadow: 0 0 0 3px #ff4d4f55, 0 0 28px #ff4d4f99 !important;
+}
 
+.training-interval-correct {
+  background: #17452f !important;
+  border: 2px solid #35d879 !important;
+  box-shadow: 0 0 0 3px #35d87955, 0 0 28px #35d87999 !important;
+}
       .training-feedback-warning {
         background: #49351b;
         color: #ffe0a3;
@@ -837,7 +847,94 @@ function renderAsystoleNextAction() {
     `
   ));
 }
+// ======================================
+// ПЕРЕВІРКА ІНТЕРВАЛУ ПОВТОРНОГО АДРЕНАЛІНУ
+// ======================================
 
+function renderAdrenalineIntervalQuestion(rhythm) {
+  stage = "adrenaline-interval-check";
+
+  render(shell(
+    "ПОВТОРНЕ ВВЕДЕННЯ АДРЕНАЛІНУ",
+    "",
+    `
+      <div class="training-instruction">
+        Адреналін 1 мг було введено.
+        Який інтервал повторного введення адреналіну 1 мг в/в?
+      </div>
+
+      <div class="training-options">
+        ${button("adrenaline-interval-1", "1–2 хвилини")}
+        ${button("adrenaline-interval-3", "3–5 хвилин")}
+        ${button("adrenaline-interval-6", "6–8 хвилин")}
+        ${button("adrenaline-interval-10", "10 хвилин")}
+      </div>
+    `
+  ));
+
+  // Зберігаємо тип ритму для повернення до відповідного циклу СЛР.
+  pendingAdrenalineRhythm = rhythm;
+}
+
+function handleAdrenalineIntervalAnswer(answer) {
+  if (stage !== "adrenaline-interval-check") return;
+
+  const correct = answer === "3";
+
+  record("adrenaline-interval", correct, {
+    selected: answer,
+    expected: "3",
+    rhythm: pendingAdrenalineRhythm
+  });
+
+  const panel = container.querySelector(".training-panel");
+  const buttons = container.querySelectorAll(
+    '[data-training-action^="adrenaline-interval-"]'
+  );
+
+  if (!correct) {
+    if (panel) {
+      panel.classList.add("training-interval-error");
+    }
+
+    buttons.forEach(button => {
+      button.disabled = true;
+    });
+
+    setTimeout(() => {
+      if (stage !== "adrenaline-interval-check") return;
+
+      panel?.classList.remove("training-interval-error");
+
+      buttons.forEach(button => {
+        button.disabled = false;
+      });
+    }, 2000);
+
+    return;
+  }
+
+  if (panel) {
+    panel.classList.add("training-interval-correct");
+  }
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  setTimeout(() => {
+    if (stage !== "adrenaline-interval-check") return;
+
+    peaCprStartedAt = now();
+
+    if (pendingAdrenalineRhythm === "asystole") {
+      renderAsystoleCprCycle();
+    } else {
+      renderPeaCprCycle();
+    }
+  }, 700);
+}
+  
  function handleAsystoleNextAction(answer) {
   if (stage !== "asystole-next-action") return;
 
@@ -871,7 +968,11 @@ function renderAsystoleNextAction() {
   record("asystole-next-action", true, {
     selected: "iv-adrenaline"
   });
-
+  // Якщо адреналін уже вводили — перевіряємо інтервал.
+  if (lastAdrenalineAt !== null) {
+    renderAdrenalineIntervalQuestion("asystole");
+    return;
+  }
   // Фіксуємо забезпечення судинного доступу.
   ivEstablished = true;
   record("iv", true);
@@ -1033,7 +1134,11 @@ function handlePeaNextAction(answer) {
   record("pea-next-action", true, {
     selected: "iv-adrenaline"
   });
-
+  // Якщо адреналін уже вводили — перевіряємо інтервал.
+  if (lastAdrenalineAt !== null) {
+    renderAdrenalineIntervalQuestion("pea");
+    return;
+  }
   // Фіксуємо забезпечення судинного доступу.
   ivEstablished = true;
   record("iv", true);
@@ -1757,6 +1862,21 @@ case "pea-answer-cardioversion":
 
 case "pea-answer-amiodarone":
   handlePeaNextAction("amiodarone");
+  break;
+        case "adrenaline-interval-1":
+  handleAdrenalineIntervalAnswer("1");
+  break;
+
+case "adrenaline-interval-3":
+  handleAdrenalineIntervalAnswer("3");
+  break;
+
+case "adrenaline-interval-6":
+  handleAdrenalineIntervalAnswer("6");
+  break;
+
+case "adrenaline-interval-10":
+  handleAdrenalineIntervalAnswer("10");
   break;
 case "vt-action-defibrillation":
   handleVtImmediateAction("defibrillation");
