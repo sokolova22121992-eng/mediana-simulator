@@ -238,8 +238,6 @@ let completionTimeout = null;
       };
 result.manualCounter = {
   ...result.manualCounter,
-  x: DEFAULT_LAYOUT.manualCounter.x,
-  y: DEFAULT_LAYOUT.manualCounter.y,
   width: DEFAULT_LAYOUT.manualCounter.width,
   height: DEFAULT_LAYOUT.manualCounter.height
 };
