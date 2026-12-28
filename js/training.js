@@ -1854,17 +1854,38 @@ function handleFifthShockAnswer(answer) {
     });
 
     selectedButton?.classList.add("training-button-alert");
-
     buttons.forEach(button => button.disabled = true);
+
+    showHint(hints[answer]);
 
     setTimeout(() => {
       if (stage !== "fifth-shock-question") return;
 
       selectedButton?.classList.remove("training-button-alert");
       buttons.forEach(button => button.disabled = false);
+      container.querySelector(".training-feedback")?.remove();
     }, 2000);
 
-    function handleMaximumAmiodaroneAnswer(answer) {
+    return;
+  }
+
+  record("fifth-shock-next-action", true, {
+    selected: "amiodarone-150",
+    dose: "150 mg",
+    shockCount
+  });
+
+  buttons.forEach(button => button.disabled = true);
+  selectedButton?.classList.add("training-button-completed");
+
+  setTimeout(() => {
+    if (stage !== "fifth-shock-question") return;
+    renderMaximumAmiodaroneQuestion();
+  }, 2000);
+}
+
+
+function handleMaximumAmiodaroneAnswer(answer) {
   if (stage !== "maximum-amiodarone-question") return;
 
   const correct = answer === "450";
@@ -1919,24 +1940,6 @@ function handleFifthShockAnswer(answer) {
         ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
       `
     ));
-  }, 2000);
-}
-
-    return;
-  }
-
-  record("fifth-shock-next-action", true, {
-    selected: "amiodarone-150",
-    dose: "150 mg",
-    shockCount
-  });
-
-  buttons.forEach(button => button.disabled = true);
-  selectedButton?.classList.add("training-button-completed");
-
-  setTimeout(() => {
-    if (stage !== "fifth-shock-question") return;
-    renderMaximumAmiodaroneQuestion();
   }, 2000);
 }
 function shockCompleted() {
