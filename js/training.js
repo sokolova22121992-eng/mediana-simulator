@@ -1730,6 +1730,102 @@ function renderPostShock() {
     `
   ));
 }
+
+function renderFifthShockQuestion() {
+  stage = "fifth-shock-question";
+
+  render(shell(
+    "РОЗРЯД ВИКОНАНО",
+    "Виконано розрядів: 5",
+    `
+      <div class="training-instruction">
+        Після п'ятого розряду. ЯКА ВАША НАСТУПНА ДІЯ?
+      </div>
+
+      <div class="training-options">
+        ${button("fifth-shock-amiodarone-150", "АМІОДАРОН 150 МГ В/В")}
+        ${button("fifth-shock-amiodarone-300", "АМІОДАРОН 300 МГ В/В")}
+        ${button("fifth-shock-adrenaline-2", "АДРЕНАЛІН 2 МГ В/В")}
+        ${button("fifth-shock-cpr-only", "ПРОДОВЖИТИ СЛР БЕЗ ВВЕДЕННЯ ПРЕПАРАТІВ")}
+      </div>
+    `
+  ));
+}
+
+function handleFifthShockAnswer(answer) {
+  if (stage !== "fifth-shock-question") return;
+
+  const correct = answer === "amiodarone-150";
+
+  const hints = {
+    "amiodarone-300":
+      "Зверніть увагу на кількість уже виконаних розрядів. Чи не настав час переходити до наступної дози антиаритмічного препарату відповідно до алгоритму?",
+
+    "adrenaline-2":
+      "Під час реанімаційних заходів рекомендована разова доза адреналіну для дорослого пацієнта становить 1 мг внутрішньовенно або внутрішньокістково. Перегляньте дозування та повторіть вибір.",
+
+    "cpr-only":
+      "Під час рефрактерного дефібриляційного ритму медикаментозна підтримка залишається важливою складовою алгоритму. Перегляньте послідовність введення антиаритмічних препаратів."
+  };
+
+  const buttons = container.querySelectorAll(
+    '[data-training-action^="fifth-shock-"]'
+  );
+
+  const selectedButton = container.querySelector(
+    `[data-training-action="fifth-shock-${answer}"]`
+  );
+
+  if (!correct) {
+    record("fifth-shock-next-action", false, {
+      selected: answer,
+      expected: "amiodarone-150"
+    });
+
+    if (selectedButton) {
+      selectedButton.classList.add("training-button-alert");
+    }
+
+    buttons.forEach(button => {
+      button.disabled = true;
+    });
+
+    showHint(hints[answer]);
+
+    setTimeout(() => {
+      if (stage !== "fifth-shock-question") return;
+
+      selectedButton?.classList.remove("training-button-alert");
+
+      buttons.forEach(button => {
+        button.disabled = false;
+      });
+
+      container.querySelector(".training-feedback")?.remove();
+    }, 3000);
+
+    return;
+  }
+
+  record("fifth-shock-next-action", true, {
+    selected: "amiodarone-150",
+    dose: "150 mg",
+    shockCount
+  });
+
+  render(shell(
+    "ДІЮ ВИКОНАНО",
+    "",
+    `
+      <div class="training-feedback training-feedback-success">
+        Правильно. Введення аміодарону 150 мг зафіксовано.
+      </div>
+
+      ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
+    `
+  ));
+}
+  
 function shockCompleted() {
   if (!active) return;
 
@@ -1739,6 +1835,11 @@ function shockCompleted() {
     energy: targetEnergy,
     shockCount
   });
+
+  if (shockCount === 5) {
+    renderFifthShockQuestion();
+    return;
+  }
 
   renderPostShock();
 }
@@ -1851,6 +1952,21 @@ function shockCompleted() {
     const action = control.dataset.trainingAction;
 
     switch (action) {
+        case "fifth-shock-amiodarone-150":
+  handleFifthShockAnswer("amiodarone-150");
+  break;
+
+case "fifth-shock-amiodarone-300":
+  handleFifthShockAnswer("amiodarone-300");
+  break;
+
+case "fifth-shock-adrenaline-2":
+  handleFifthShockAnswer("adrenaline-2");
+  break;
+
+case "fifth-shock-cpr-only":
+  handleFifthShockAnswer("cpr-only");
+  break;
       case "request-rhythm-assessment":
         requestRhythmAssessment();
         break;
