@@ -1784,6 +1784,45 @@ function renderFifthShockQuestion() {
     });
   }
 }
+
+  function renderMaximumAmiodaroneQuestion() {
+  stage = "maximum-amiodarone-question";
+
+  render(shell(
+    "АМІОДАРОН",
+    "ЯКА МАКСИМАЛЬНА СУМАРНА ДОЗА ПІД ЧАС СЛР?",
+    `
+      <div class="training-options maximum-amiodarone-options">
+        ${button("maximum-amiodarone-300", "300 МГ")}
+        ${button("maximum-amiodarone-450", "450 МГ")}
+        ${button("maximum-amiodarone-600", "600 МГ")}
+        ${button("maximum-amiodarone-900", "900 МГ")}
+      </div>
+    `
+  ));
+
+  const panel = container.querySelector(".training-panel");
+  const header = container.querySelector(".training-header");
+  const options = container.querySelector(".maximum-amiodarone-options");
+
+  if (panel) panel.style.padding = "8px 12px";
+
+  if (header) {
+    header.style.marginBottom = "6px";
+    header.style.paddingBottom = "6px";
+  }
+
+  if (options) {
+    options.style.gap = "6px";
+
+    options.querySelectorAll(".training-button").forEach(button => {
+      button.style.minHeight = "38px";
+      button.style.padding = "7px 11px";
+      button.style.fontSize = "13px";
+    });
+  }
+}
+  
 function handleFifthShockAnswer(answer) {
   if (stage !== "fifth-shock-question") return;
 
@@ -1791,13 +1830,13 @@ function handleFifthShockAnswer(answer) {
 
   const hints = {
     "amiodarone-300":
-      "Зверніть увагу на кількість уже виконаних розрядів. Чи не настав час переходити до наступної дози антиаритмічного препарату відповідно до алгоритму?",
+      "Зверніть увагу на кількість уже виконаних розрядів.",
 
     "adrenaline-2":
-      "Під час реанімаційних заходів рекомендована разова доза адреналіну для дорослого пацієнта становить 1 мг внутрішньовенно або внутрішньокістково. Перегляньте дозування та повторіть вибір.",
+      "Разова доза адреналіну для дорослого — 1 мг. Перегляньте дозування.",
 
     "cpr-only":
-      "Під час рефрактерного дефібриляційного ритму медикаментозна підтримка залишається важливою складовою алгоритму. Перегляньте послідовність введення антиаритмічних препаратів."
+      "При рефрактерному дефібриляційному ритмі важлива медикаментозна підтримка."
   };
 
   const buttons = container.querySelectorAll(
@@ -1814,27 +1853,74 @@ function handleFifthShockAnswer(answer) {
       expected: "amiodarone-150"
     });
 
-    if (selectedButton) {
-      selectedButton.classList.add("training-button-alert");
-    }
+    selectedButton?.classList.add("training-button-alert");
 
-    buttons.forEach(button => {
-      button.disabled = true;
-    });
-
-    showHint(hints[answer]);
+    buttons.forEach(button => button.disabled = true);
 
     setTimeout(() => {
       if (stage !== "fifth-shock-question") return;
+
+      selectedButton?.classList.remove("training-button-alert");
+      buttons.forEach(button => button.disabled = false);
+    }, 2000);
+
+    function handleMaximumAmiodaroneAnswer(answer) {
+  if (stage !== "maximum-amiodarone-question") return;
+
+  const correct = answer === "450";
+
+  const buttons = container.querySelectorAll(
+    '[data-training-action^="maximum-amiodarone-"]'
+  );
+
+  const selectedButton = container.querySelector(
+    `[data-training-action="maximum-amiodarone-${answer}"]`
+  );
+
+  record("maximum-amiodarone-total-dose", correct, {
+    selected: answer,
+    expected: "450",
+    totalDose: correct ? "450 mg" : null
+  });
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (!correct) {
+    selectedButton?.classList.add("training-button-alert");
+
+    setTimeout(() => {
+      if (stage !== "maximum-amiodarone-question") return;
 
       selectedButton?.classList.remove("training-button-alert");
 
       buttons.forEach(button => {
         button.disabled = false;
       });
+    }, 2000);
 
-      container.querySelector(".training-feedback")?.remove();
-    }, 3000);
+    return;
+  }
+
+  selectedButton?.classList.add("training-button-completed");
+
+  setTimeout(() => {
+    if (stage !== "maximum-amiodarone-question") return;
+
+    render(shell(
+      "ДІЮ ВИКОНАНО",
+      "",
+      `
+        <div class="training-feedback training-feedback-success">
+          Правильно. Максимальна сумарна доза аміодарону під час СЛР — 450 мг.
+        </div>
+
+        ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
+      `
+    ));
+  }, 2000);
+}
 
     return;
   }
@@ -1845,19 +1931,14 @@ function handleFifthShockAnswer(answer) {
     shockCount
   });
 
-  render(shell(
-    "ДІЮ ВИКОНАНО",
-    "",
-    `
-      <div class="training-feedback training-feedback-success">
-        Правильно. Введення аміодарону 150 мг зафіксовано.
-      </div>
+  buttons.forEach(button => button.disabled = true);
+  selectedButton?.classList.add("training-button-completed");
 
-      ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
-    `
-  ));
+  setTimeout(() => {
+    if (stage !== "fifth-shock-question") return;
+    renderMaximumAmiodaroneQuestion();
+  }, 2000);
 }
-  
 function shockCompleted() {
   if (!active) return;
 
@@ -1999,6 +2080,23 @@ case "fifth-shock-adrenaline-2":
 case "fifth-shock-cpr-only":
   handleFifthShockAnswer("cpr-only");
   break;
+
+        case "maximum-amiodarone-300":
+  handleMaximumAmiodaroneAnswer("300");
+  break;
+
+case "maximum-amiodarone-450":
+  handleMaximumAmiodaroneAnswer("450");
+  break;
+
+case "maximum-amiodarone-600":
+  handleMaximumAmiodaroneAnswer("600");
+  break;
+
+case "maximum-amiodarone-900":
+  handleMaximumAmiodaroneAnswer("900");
+  break;
+        
       case "request-rhythm-assessment":
         requestRhythmAssessment();
         break;
