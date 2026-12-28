@@ -1551,19 +1551,11 @@ function renderPostShock() {
         </div>
 
         <div>
-          <strong>Адреналін 1 мг</strong>
-          <p style="margin:4px 0;font-size:13px;">
-            ${needsAdrenaline
-              ? "Показане введення."
-              : lastAdrenalineAt === null
-                ? "Перша доза — після третього розряду та забезпечення доступу."
-                : "Наступна доза — через 4 хвилини після попередньої."}
-          </p>
-
-          ${needsAdrenaline
-            ? button("give-adrenaline", "ВВЕСТИ АДРЕНАЛІН 1 МГ")
-            : ""}
-        </div>
+  <strong>Аміодарон 300 мг</strong>
+  <p style="margin:4px 0;font-size:13px;">
+    Перша доза — після третього розряду.
+  </p>
+</div>
       </div>
 
       ${button("reassess-rhythm", "ОЦІНИТИ РИТМ")}
