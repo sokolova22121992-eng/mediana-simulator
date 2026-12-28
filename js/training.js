@@ -934,18 +934,21 @@ function handleAdrenalineIntervalAnswer(answer) {
     button.disabled = true;
   });
 
-  setTimeout(() => {
-    if (stage !== "adrenaline-interval-check") return;
-
-    peaCprStartedAt = now();
-
-    if (pendingAdrenalineRhythm === "asystole") {
-      renderAsystoleCprCycle();
-    } else {
-      renderPeaCprCycle();
-    }
-  }, 700);
+  if (selectedButton) {
+  selectedButton.classList.add("training-button-completed");
 }
+
+setTimeout(() => {
+  if (stage !== "adrenaline-interval-check") return;
+
+  peaCprStartedAt = now();
+
+  if (pendingAdrenalineRhythm === "asystole") {
+    renderAsystoleCprCycle();
+  } else {
+    renderPeaCprCycle();
+  }
+}, 2000);
  function handleAsystoleNextAction(answer) {
   if (stage !== "asystole-next-action") return;
 
@@ -1694,7 +1697,7 @@ function renderPostShock() {
           <strong>Адреналін 1 мг</strong>
           <p style="margin:4px 0;font-size:13px;">
             ${needsAdrenaline
-              ? "Показане введення."
+              ? "Пройшло 4 хвилини - показано введення."
               : lastAdrenalineAt === null
                 ? "Перша доза — після третього розряду та забезпечення доступу."
                 : "Наступна доза — через 4 хвилини після попередньої."}
