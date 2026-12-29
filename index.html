@@ -1746,7 +1746,8 @@ onRhythmChange: rhythmId => {
   onDeviceAction: (action, payload = {}) => {
 
     if (action === "enable-energy-selection") {
-      energyControl.open();
+  completedScreen.setCounterScreen("energyCounter");
+  energyControl.open();
       testResult.textContent =
         `На пристрої виберіть ${payload.targetEnergy} Дж.`;
       return;
@@ -1766,6 +1767,7 @@ onRhythmChange: rhythmId => {
       }
 
       try {
+        completedScreen.setCounterScreen("chargeCounter");
         chargeControl.start();
         testResult.textContent = "Триває заряджання...";
       } catch (error) {
