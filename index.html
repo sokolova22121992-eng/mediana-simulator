@@ -1454,7 +1454,8 @@ zones.forEach(zone => {
       return;
     }
 
-    energyControl.open();
+    completedScreen.setCounterScreen("energyCounter");
+energyControl.open();
     testResult.textContent =
       "Виберіть потрібну енергію за допомогою ручки.";
     return;
@@ -1473,7 +1474,8 @@ if (!energyControl.isConfirmed()) {
   return;
 }
   try {
-  chargeControl.start();
+  completedScreen.setCounterScreen("chargeCounter");
+chargeControl.start();
   testResult.textContent = "Триває заряджання...";
 } catch (error) {
   testResult.textContent = error.message;
