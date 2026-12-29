@@ -1019,8 +1019,8 @@ for (const id of [
     shockCount += 1;
     visible = true;
 
-          for (const id of EDITABLE_IDS) {
-  if (!COUNTER_IDS.includes(id) && id !== "shockCount") {
+       for (const id of EDITABLE_IDS) {
+  if (!COUNTER_IDS.includes(id)) {
     elements[id].style.display = "flex";
   }
 }
