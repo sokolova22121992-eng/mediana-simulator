@@ -1020,10 +1020,10 @@ for (const id of [
     visible = true;
 
           for (const id of EDITABLE_IDS) {
-      if (!COUNTER_IDS.includes(id)) {
-        elements[id].style.display = "flex";
-      }
-    }
+  if (!COUNTER_IDS.includes(id) && id !== "shockCount") {
+    elements[id].style.display = "flex";
+  }
+}
 
     // Перераховуємо розмір цифр після показу екрана.
     // Координати та розміри рамок не змінюються.
