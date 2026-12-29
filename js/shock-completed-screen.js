@@ -1160,12 +1160,28 @@ function setMedianaShockActive(active) {
   syncCounterVisibility();
   syncEditorPanel();
 }
-    return {
-    show,
-    hide,
-    destroy,
-    setEditorEnabled,
-    setManualMode,
+
+  function setCounterScreen(screen) {
+  const allowedScreens = [
+    "manualCounter",
+    "energyCounter",
+    "chargeCounter"
+  ];
+
+  if (!allowedScreens.includes(screen)) return;
+
+  counterScreen = screen;
+
+  syncCounterVisibility();
+  syncEditorPanel();
+}
+return {
+  show,
+  hide,
+  destroy,
+  setEditorEnabled,
+  setCounterScreen,
+  setManualMode,
     setMedianaChargeActive,
     setMedianaShockActive,
 
