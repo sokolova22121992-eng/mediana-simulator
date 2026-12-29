@@ -779,19 +779,20 @@ function applyPosition(id) {
 
       if (!button) continue;
 
- const available = visible
-  ? true
-  : (id === "manualCounter" && manualMode) ||
-    (id === "medianaChargeCounter" && medianaChargeActive) ||
-    (id === "medianaShockCounter" && medianaShockActive);
+const available =
+  visible ||
+  elements[id]?.style.display !== "none";
 
       button.style.display =
         available ? "" : "none";
     }
 
- elements.editorPanel.style.display =
-  editorEnabled &&
-  (visible || manualMode || medianaChargeActive || medianaShockActive)
+ const hasVisibleCounter = COUNTER_IDS.some(id =>
+  elements[id]?.style.display !== "none"
+);
+
+elements.editorPanel.style.display =
+  editorEnabled && (visible || hasVisibleCounter)
     ? "flex"
     : "none";
   }
