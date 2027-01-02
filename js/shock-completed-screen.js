@@ -167,7 +167,7 @@ const isActiveCounter = visible
   : id === "medianaShockCounter"
     ? medianaShockActive
     : id === "medianaChargeCounter"
-      ? medianaChargeActive
+  ? false
       : shockCount > 0 &&
         (
           id === "manualCounter"
