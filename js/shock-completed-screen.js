@@ -166,9 +166,8 @@ function syncCounterVisibility() {
     let isActiveCounter = false;
 
     if (visible) {
-      // Під час показу екрана після розряду
-      // відображається тільки completedCounter.
-      isActiveCounter = id === "completedCounter";
+  isActiveCounter = false;
+}
 
     } else if (shockCount > 0) {
       // Лічильник ручного режиму.
