@@ -166,20 +166,22 @@ function syncCounterVisibility() {
     let isActiveCounter = false;
 
     if (visible) {
-  isActiveCounter = false;
-}
+      // Під час показу екрана після розряду
+      // усі лічильники приховані.
+      isActiveCounter = false;
 
     } else if (shockCount > 0) {
-      // Лічильник ручного режиму.
-     if (id === "manualCounter") {
-  isActiveCounter = false;
+      // Лічильник ручного режиму вимкнений.
+      if (id === "manualCounter") {
+        isActiveCounter = false;
 
-      // Ці лічильники поки залишаємо вимкненими.
+      // Інші лічильники поки залишаємо вимкненими.
       } else if (
         id === "energyCounter" ||
         id === "chargeCounter" ||
         id === "medianaChargeCounter" ||
-        id === "medianaShockCounter"
+        id === "medianaShockCounter" ||
+        id === "completedCounter"
       ) {
         isActiveCounter = false;
 
