@@ -163,8 +163,8 @@ let completionTimeout = null;
     if (!element) continue;
 
 const isActiveCounter = visible
- id === "completedCounter"
-: id === "medianaShockCounter"
+  ? id === "completedCounter"
+  : id === "medianaShockCounter"
     ? false
     : id === "medianaChargeCounter"
   ? false
