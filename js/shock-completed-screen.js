@@ -157,6 +157,7 @@ let completionTimeout = null;
   const handles = {};
   const editorButtons = {};
   const cleanup = [];
+  const originalPosition = deviceWrap.style.position;
 function syncCounterVisibility() {
   for (const id of COUNTER_IDS) {
     const element = elements[id];
