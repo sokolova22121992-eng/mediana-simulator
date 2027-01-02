@@ -164,8 +164,8 @@ let completionTimeout = null;
 
 const isActiveCounter = visible
   ? false
-  : id === "medianaShockCounter"
-    ? medianaShockActive
+: id === "medianaShockCounter"
+    ? false
     : id === "medianaChargeCounter"
   ? false
       : shockCount > 0 &&
