@@ -172,7 +172,9 @@ const isActiveCounter = visible
         (
           id === "manualCounter"
             ? manualMode && counterScreen === "manualCounter"
-         : id === "energyCounter" ? false : id === counterScreen
+       : id === "energyCounter" || id === "chargeCounter"
+  ? false
+  : id === counterScreen
         );
 
     const isBeingEdited =
