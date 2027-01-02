@@ -309,7 +309,7 @@ function applyPosition(id) {
       // Збільшений розмір цифри на екрані «Шок виконано»
       fontSize = Math.max(
         4,
-        rect.height * p.height / 100 * 4.5
+        rect.height * p.height / 100 * 7
       );
   } else if (id === "medianaShockCounter") {
   fontSize = Math.max(
