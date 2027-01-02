@@ -172,10 +172,8 @@ function syncCounterVisibility() {
 
     } else if (shockCount > 0) {
       // Лічильник ручного режиму.
-      if (id === "manualCounter") {
-        isActiveCounter =
-          manualMode &&
-          counterScreen === "manualCounter";
+     if (id === "manualCounter") {
+  isActiveCounter = false;
 
       // Ці лічильники поки залишаємо вимкненими.
       } else if (
@@ -1073,11 +1071,6 @@ for (const id of EDITABLE_IDS) {
   elements[id].style.display = "none";
 }
 
-    if (keepCounter && manualMode) {
-  applyPosition("manualCounter");
-  elements.manualCounter.style.display = "flex";
-}
-
     setEditing(null);
     syncEditorPanel();
   }
@@ -1091,25 +1084,17 @@ for (const id of EDITABLE_IDS) {
   renderValues();
   hide(false);
 }
-    function setManualMode(enabled) {
-    manualMode = Boolean(enabled);
+   function setManualMode(enabled) {
+  manualMode = Boolean(enabled);
 
-    if (!manualMode) {
-      if (!visible && elements.manualCounter) {
-        elements.manualCounter.style.display = "none";
-      }
-
-      setEditing(null);
-   } else if (!visible && elements.manualCounter && shockCount > 0) {
-  applyPosition("manualCounter");
-  elements.manualCounter.style.display = "flex";
-} else if (elements.manualCounter) {
-  elements.manualCounter.style.display = "none";
-}
-
-    renderValues();
-    syncEditorPanel();
+  if (elements.manualCounter) {
+    elements.manualCounter.style.display = "none";
   }
+
+  setEditing(null);
+  renderValues();
+  syncEditorPanel();
+}
 
    function setEditorEnabled(enabled) {
     editorEnabled = Boolean(enabled);
