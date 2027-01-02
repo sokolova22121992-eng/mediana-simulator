@@ -157,25 +157,39 @@ let completionTimeout = null;
   const handles = {};
   const editorButtons = {};
   const cleanup = [];
- function syncCounterVisibility() {
+function syncCounterVisibility() {
   for (const id of COUNTER_IDS) {
     const element = elements[id];
+
     if (!element) continue;
 
-const isActiveCounter = visible
-  ? id === "completedCounter"
-  : id === "medianaShockCounter"
-    ? false
-    : id === "medianaChargeCounter"
-  ? false
-      : shockCount > 0 &&
-        (
-          id === "manualCounter"
-            ? manualMode && counterScreen === "manualCounter"
-       : id === "energyCounter" || id === "chargeCounter"
-  ? false
-  : id === counterScreen
-        );
+    let isActiveCounter = false;
+
+    if (visible) {
+      // Під час показу екрана після розряду
+      // відображається тільки completedCounter.
+      isActiveCounter = id === "completedCounter";
+
+    } else if (shockCount > 0) {
+      // Лічильник ручного режиму.
+      if (id === "manualCounter") {
+        isActiveCounter =
+          manualMode &&
+          counterScreen === "manualCounter";
+
+      // Ці лічильники поки залишаємо вимкненими.
+      } else if (
+        id === "energyCounter" ||
+        id === "chargeCounter" ||
+        id === "medianaChargeCounter" ||
+        id === "medianaShockCounter"
+      ) {
+        isActiveCounter = false;
+
+      } else {
+        isActiveCounter = id === counterScreen;
+      }
+    }
 
     const isBeingEdited =
       editorEnabled && editingId === id;
@@ -186,7 +200,6 @@ const isActiveCounter = visible
         : "none";
   }
 }
-
   function loadLayout() {
     try {
       const saved = JSON.parse(
